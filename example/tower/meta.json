@@ -1,0 +1,86 @@
+{
+ "title": "Example · The tower",
+ "deckTitle": "Example film: a platform pipeline as a tower",
+ "build": "example-tower-v1",
+ "footer": "The platform",
+ "device": "the tower",
+ "scenes": {
+  "intake": {
+   "sec": "Under the hood",
+   "title": "Every source in, one data model",
+   "beats": [
+    [
+     "Three ways in",
+     [
+      "Agent",
+      "Collector",
+      "Agentless",
+      "Event · EDR agent · WS-0142 · 09:14:08",
+      "Every source. Three ways in."
+     ]
+    ],
+    [
+     "One data model",
+     [
+      "model.source.ip",
+      "model.source.user",
+      "model.source.process",
+      "model.event.time",
+      "events | filter model.source.ip = \"10.2.4.17\"",
+      "One data model. One language."
+     ]
+    ]
+   ],
+   "note": "Every source comes in three ways and becomes one data model that one language can query.",
+   "notes": [
+    "This is how the platform works under the hood, starting with how data gets in. There are three ways. The agent, on Windows, macOS and Linux endpoints, servers and cloud workloads, which also prevents and responds. Agentless, through cloud, SaaS, identity and email APIs, integrations and HTTP collectors. And a collector on premises, which collects syslog, NetFlow, Windows events, Kafka, databases and files. Identity, posture, data, network, hosts, workloads, code and email all arrive this way. Here is our 09:14 event, leaving the endpoint.",
+    "At ingest, parsing rules keep what matters and drop the rest, which also controls cost. Data model rules then map every source onto one common schema, so a user, a host or an address has one name whichever product saw it. Each source lands in its dataset, and one query language searches all of them at once: here one filter on the event's source address finds it in every dataset that saw it. The dataset names, the field names, the query syntax and the record's values are illustrative."
+   ]
+  },
+  "engines": {
+   "sec": "Under the hood",
+   "title": "Dozens of engines on one data set",
+   "beats": [
+    [
+     "The engines",
+     [
+      "Detection rules",
+      "Analytics",
+      "Endpoint",
+      "Cloud",
+      "Exposure",
+      "Email",
+      "Threat intelligence",
+      "Dozens of engines.",
+      "One data set."
+     ]
+    ]
+   ],
+   "note": "Every engine works on the same normalised data.",
+   "notes": [
+    "On that one data set run dozens of engines. Detection rules: IOC, behavioural and correlation rules. Analytics: behavioural baselines, identity threat detection and root-cause analysis. Endpoint: prevention, host inventory, vulnerability assessment and file integrity monitoring. Cloud: cloud detection and response, runtime security, cloud posture and data security posture. Exposure: exposure management, attack surface management and attack paths. Email security. And threat intelligence. Several of them fire on our event as it rises. Which engines are included depends on the platform and its licence."
+   ]
+  },
+  "actions": {
+   "sec": "Under the hood",
+   "title": "From data to action",
+   "beats": [
+    [
+     "Act",
+     [
+      "Case · 7 issues",
+      "Endpoint isolated",
+      "Session revoked",
+      "IP blocked",
+      "From data to action.",
+      "Automation and response"
+     ]
+    ]
+   ],
+   "note": "Detections become one case, automation and AI agents propose, the analyst approves, actions go back to the sources.",
+   "notes": [
+    "At the top, everything the engines raised about this attack, seven issues here, is grouped into one case. Playbooks, AI agents, forensics and collaboration work the case: the agents investigate and propose, and the analyst approves the actions that matter. Then the actions go back down to where the data came from: the agent isolates the endpoint, the identity provider's API revokes the session, and the firewall blocks the address. From data to action, on one platform. The issue count is illustrative."
+   ]
+  }
+ }
+}

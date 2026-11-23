@@ -1,0 +1,128 @@
+{
+ "title": "Example · The hidden cost of many tools",
+ "deckTitle": "Example film: the hidden cost of many tools",
+ "build": "commercial-v1",
+ "footer": "Example · commercial story",
+ "device": "example film",
+ "theme": "ember",
+ "scenes": {
+  "aliases": {
+   "sec": "The hidden cost",
+   "title": "Five names",
+   "beats": [
+    [
+     "One user, five names",
+     [
+      "One user. Five names."
+     ]
+    ]
+   ],
+   "note": "No common language: every tool names the same user differently.",
+   "notes": [
+    "The cost of many tools starts in the data. Here is one user, as five tools see them. Five names, five formats, and not one join between them."
+   ]
+  },
+  "orbits": {
+   "sec": "The hidden cost",
+   "title": "The orbits",
+   "beats": [
+    [
+     "Always a renewal",
+     [
+      "Many contracts. Always a renewal."
+     ]
+    ]
+   ],
+   "note": "Licence and contract sprawl: some renewal is always in negotiation.",
+   "notes": [
+    "Every tool is also a contract. Each renews on its own term, so at any moment some renewal is in negotiation. The contract count and dates are illustrative."
+   ]
+  },
+  "tangle": {
+   "sec": "The hidden cost",
+   "title": "The tangle",
+   "beats": [
+    [
+     "Five support cases",
+     [
+      "One issue. Five support cases."
+     ]
+    ]
+   ],
+   "note": "One issue, five support desks, no single owner.",
+   "notes": [
+    "And when something breaks across tools, one issue becomes five support cases. Every desk asks for the logs; no one owns the problem."
+   ]
+  },
+  "gather": {
+   "sec": "The hidden cost",
+   "title": "The gathering",
+   "beats": [
+    [
+     "Eight tools",
+     [
+      "One audit question. Eight tools."
+     ]
+    ]
+   ],
+   "note": "One audit question, evidence gathered by hand from eight tools; some of it is gone.",
+   "notes": [
+    "Then the auditor asks one question. The evidence lives in eight tools, gathered by hand, and two of them no longer have it. The sources are illustrative."
+   ]
+  },
+  "act2": {
+   "sec": "One platform",
+   "title": "Part 2: One platform",
+   "beats": [
+    [
+     "Part 2",
+     [
+      "The hidden cost",
+      "One platform"
+     ]
+    ]
+   ],
+   "note": "From the hidden cost to one platform.",
+   "notes": [
+    "That is the hidden cost. Now the alternative."
+   ]
+  },
+  "garden": {
+   "sec": "One platform",
+   "title": "The garden",
+   "beats": [
+    [
+     "One data lake",
+     [
+      "Start with one data lake."
+     ]
+    ],
+    [
+     "Add use cases",
+     [
+      "Add use cases, not tools."
+     ]
+    ],
+    [
+     "One contract",
+     [
+      "One contract. One support desk."
+     ]
+    ],
+    [
+     "Every site",
+     [
+      "Every site. Every team. One platform."
+     ]
+    ]
+   ],
+   "note": "A modular platform: use cases bloom family by family on one data lake.",
+   "notes": [
+    "It starts with one data lake and a core platform.",
+    "From there you add use cases, not tools: each one reads the same data, so nothing needs a new join.",
+    "Which means one contract to renew and one support desk to call.",
+    "And it reaches every site and every team you have. The use-case count is illustrative."
+   ]
+  }
+ }
+}

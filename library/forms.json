@@ -1,0 +1,158 @@
+{
+ "act": {
+  "boxy": 0.572,
+  "max": 0.809
+ },
+ "aliases": {
+  "boxy": 0.089,
+  "max": 0.089
+ },
+ "board": {
+  "boxy": 0.935,
+  "max": 0.935
+ },
+ "calendar": {
+  "boxy": 0.965,
+  "max": 0.965
+ },
+ "cap": {
+  "boxy": 0.746,
+  "max": 0.746
+ },
+ "dossier": {
+  "boxy": 0.973,
+  "max": 0.973
+ },
+ "estate": {
+  "boxy": 0.9,
+  "max": 0.9
+ },
+ "factory": {
+  "boxy": 0.826,
+  "max": 0.854
+ },
+ "fog": {
+  "boxy": 0.805,
+  "max": 0.805
+ },
+ "garden": {
+  "boxy": 0.014,
+  "max": 0.029
+ },
+ "gather": {
+  "boxy": 0.011,
+  "max": 0.011
+ },
+ "haze": {
+  "boxy": 0.194,
+  "max": 0.194
+ },
+ "hive": {
+  "boxy": 0.752,
+  "max": 0.889
+ },
+ "islands": {
+  "boxy": 0.022,
+  "max": 0.022
+ },
+ "layers": {
+  "boxy": 0.974,
+  "max": 0.974
+ },
+ "machine": {
+  "boxy": 0.91,
+  "max": 0.91
+ },
+ "membrane": {
+  "boxy": 0.005,
+  "max": 0.008
+ },
+ "mirror": {
+  "boxy": 0.427,
+  "max": 0.427
+ },
+ "number": {
+  "boxy": 0.0,
+  "max": 0
+ },
+ "onboard": {
+  "boxy": 0.71,
+  "max": 0.71
+ },
+ "open": {
+  "boxy": 0.499,
+  "max": 0.507
+ },
+ "orbits": {
+  "boxy": 0.202,
+  "max": 0.202
+ },
+ "path": {
+  "boxy": 0.024,
+  "max": 0.024
+ },
+ "plan": {
+  "boxy": 0.369,
+  "max": 0.411
+ },
+ "plugs": {
+  "boxy": 0.677,
+  "max": 0.677
+ },
+ "prism": {
+  "boxy": 0.674,
+  "max": 0.674
+ },
+ "results": {
+  "boxy": 0.483,
+  "max": 0.973
+ },
+ "ripple": {
+  "boxy": 0.857,
+  "max": 0.857
+ },
+ "river": {
+  "boxy": 0.034,
+  "max": 0.043
+ },
+ "soc": {
+  "boxy": 0.417,
+  "max": 0.465
+ },
+ "spectrum": {
+  "boxy": 0.131,
+  "max": 0.131
+ },
+ "tangle": {
+  "boxy": 0.009,
+  "max": 0.009
+ },
+ "threads": {
+  "boxy": 0.991,
+  "max": 0.991
+ },
+ "threat": {
+  "boxy": 0.505,
+  "max": 0.515
+ },
+ "tower": {
+  "boxy": 0.476,
+  "max": 0.606
+ },
+ "tree": {
+  "boxy": 0.529,
+  "max": 0.529
+ },
+ "wall": {
+  "boxy": 0.564,
+  "max": 0.564
+ },
+ "welcome": {
+  "boxy": 0.631,
+  "max": 0.631
+ },
+ "wip": {
+  "boxy": 0.839,
+  "max": 0.839
+ }
+}

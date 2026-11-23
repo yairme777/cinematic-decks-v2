@@ -1,0 +1,113 @@
+{
+ "title": "Example · Securing AI, layer by layer",
+ "deckTitle": "Example film: securing AI, layer by layer",
+ "build": "ai-v1",
+ "footer": "Example · securing AI",
+ "device": "example film",
+ "theme": "glacier",
+ "scenes": {
+  "path": {
+   "sec": "The risk",
+   "title": "An agent, turned",
+   "beats": [
+    [
+     "No one saw it",
+     [
+      "Five hops. Five tools. No one saw it."
+     ]
+    ]
+   ],
+   "note": "A hidden instruction turns an AI agent; five tools each see one hop.",
+   "notes": [
+    "A web page carries a hidden instruction. The agent reads it, makes a tool call, uses a service account, and pushes to a code repository. Five tools each saw one hop. No one saw the agent being turned."
+   ]
+  },
+  "act2": {
+   "sec": "The control",
+   "title": "Part 2: The control",
+   "beats": [
+    [
+     "Part 2",
+     [
+      "The risk",
+      "The control"
+     ]
+    ]
+   ],
+   "note": "From the risk to the control.",
+   "notes": [
+    "That is the risk. Now the control, layer by layer."
+   ]
+  },
+  "membrane": {
+   "sec": "The control",
+   "title": "The membranes",
+   "beats": [
+    [
+     "Three layers",
+     [
+      "One agent. Three layers of control."
+     ]
+    ],
+    [
+     "Integration",
+     [
+      "Every component arrives through one checkpoint."
+     ]
+    ],
+    [
+     "Cognitive",
+     [
+      "Every prompt and tool call inspected."
+     ]
+    ],
+    [
+     "Runtime",
+     [
+      "Destructive commands wait for a person."
+     ]
+    ],
+    [
+     "The SOC",
+     [
+      "Every verdict lands in one SOC."
+     ]
+    ]
+   ],
+   "note": "An AI agent secured at every layer; every verdict lands in one SOC.",
+   "notes": [
+    "Think of the agent in three layers: what it is built from, what it thinks, and what it does.",
+    "Everything it is built from, servers, plugins, packages, arrives through one checkpoint. A lookalike package is refused.",
+    "Every prompt and every tool call is inspected. The hidden instruction from the web page is refused here.",
+    "And destructive commands, like a forced push, wait for a person to approve them.",
+    "Every verdict, from every layer, lands in one SOC, where analysts see the whole agent."
+   ]
+  },
+  "number": {
+   "sec": "The control",
+   "title": "The statement",
+   "beats": [
+    [
+     "The day",
+     [
+      "1,240",
+      "agent tool calls today"
+     ]
+    ],
+    [
+     "The one",
+     [
+      "1",
+      "waits for a person",
+      "Fast where safe. Paused where not."
+     ]
+    ]
+   ],
+   "note": "Thousands of agent actions run; the one that matters waits for a person.",
+   "notes": [
+    "One agent, one day: over twelve hundred tool calls. The number is illustrative.",
+    "One of them waited for a person. Fast where it is safe, paused where it is not."
+   ]
+  }
+ }
+}

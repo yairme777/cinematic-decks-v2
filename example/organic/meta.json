@@ -1,0 +1,171 @@
+{
+ "title": "Example · One attack, seen by no one",
+ "deckTitle": "Example film: one attack, seen by no one",
+ "build": "organic-v1",
+ "footer": "Example · organic twins",
+ "device": "example film",
+ "theme": "emerald",
+ "scenes": {
+  "welcome": {
+   "sec": "The problem",
+   "title": "Welcome",
+   "beats": [
+    [
+     "Welcome",
+     [
+      "One attack, seen by no one",
+      "Presenter name"
+     ]
+    ]
+   ],
+   "note": "The title and the presenter, through the arches.",
+   "notes": [
+    "Thank you for the time today. I want to tell the story of one attack, and why none of our tools saw the whole of it."
+   ]
+  },
+  "path": {
+   "sec": "The problem",
+   "title": "The attack path",
+   "beats": [
+    [
+     "No one saw it",
+     [
+      "Five hops. Five tools. No one saw it."
+     ]
+    ]
+   ],
+   "note": "One attack crosses five tools; each saw one hop.",
+   "notes": [
+    "A phished user, a laptop, a privileged identity, a cloud admin, and then customer data. Five hops. Each hop was seen, by a different tool, and each tool saw only its own hop. No one saw the path."
+   ]
+  },
+  "islands": {
+   "sec": "The problem",
+   "title": "The archipelago",
+   "beats": [
+    [
+     "Every tool a silo",
+     [
+      "Each one a silo."
+     ]
+    ]
+   ],
+   "note": "The estate as islands: nothing joins, correlation is done by hand.",
+   "notes": [
+    "This is why. Every tool is an island, with its own data, its own analytics and its own automation. The only bridge between them is an analyst, by hand. The tool count is illustrative: use your own estate."
+   ]
+  },
+  "spectrum": {
+   "sec": "The problem",
+   "title": "The spectrum",
+   "beats": [
+    [
+     "Seven investigations",
+     [
+      "One attack. Seven investigations."
+     ]
+    ]
+   ],
+   "note": "One attack opens a case in every tool.",
+   "notes": [
+    "So one attack becomes seven investigations, each on its own clock, each with its own case number. The same analysts triage the same attack seven times."
+   ]
+  },
+  "haze": {
+   "sec": "The problem",
+   "title": "Into the haze",
+   "beats": [
+    [
+     "The trail is gone",
+     [
+      "Half the trail is already gone."
+     ]
+    ]
+   ],
+   "note": "Different retention per tool: the clue is nine months back.",
+   "notes": [
+    "And when we finally reach back for the first clue, nine months ago, half the trail has expired: every tool keeps its data for a different time. The retention periods are illustrative."
+   ]
+  },
+  "act2": {
+   "sec": "The answer",
+   "title": "Part 2: The answer",
+   "beats": [
+    [
+     "Part 2",
+     [
+      "The problem",
+      "The answer"
+     ]
+    ]
+   ],
+   "note": "From the problem to the answer.",
+   "notes": [
+    "That was the problem. Now the answer, with the same attack."
+   ]
+  },
+  "river": {
+   "sec": "The answer",
+   "title": "The river",
+   "beats": [
+    [
+     "One data model",
+     [
+      "Every source. One data model."
+     ]
+    ],
+    [
+     "One story",
+     [
+      "Many alerts. One story."
+     ]
+    ]
+   ],
+   "note": "Every source flows into one data model; many alerts become one ranked story, answered.",
+   "notes": [
+    "Every source, endpoint, network, identity, cloud, email, flows into one data model, normalised on the way in.",
+    "Once the data is one, the alerts of one attack join into one story. It is ranked first, and the response runs across every tool at once, with analysts approving it. The counts and the score are illustrative."
+   ]
+  },
+  "number": {
+   "sec": "The answer",
+   "title": "The statement",
+   "beats": [
+    [
+     "The day",
+     [
+      "11,482",
+      "alerts today"
+     ]
+    ],
+    [
+     "The one",
+     [
+      "1",
+      "story that matters",
+      "Found first. Answered first."
+     ]
+    ]
+   ],
+   "note": "Eleven thousand alerts collapse to the one story that matters.",
+   "notes": [
+    "Eleven and a half thousand alerts in one day. The number is illustrative.",
+    "And one story that matters, found first and answered first. That is the difference."
+   ]
+  },
+  "wip": {
+   "sec": "The answer",
+   "title": "Work in progress",
+   "beats": [
+    [
+     "The story goes on",
+     []
+    ]
+   ],
+   "note": "The platform is still being built; the story goes on.",
+   "notes": [
+    "This is where we are today, and the work goes on. Let us talk about where you want to take it."
+   ]
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Example · One signal",
+  "deckTitle": "Example film: one signal in the noise",
+  "build": "example-v1",
+  "footer": "Example",
+  "device": "example film",
+  "scenes": {
+    "signal": {
+      "sec": "The problem",
+      "title": "One signal in the noise",
+      "beats": [["The noise", ["4,812", "alerts today", "One real attack", "One signal in the noise."]],
+                ["The one", ["One real attack"]]],
+      "note": "One real attack hides among thousands of alerts.",
+      "notes": ["Every morning brings thousands of alerts. One of them is real, and it looks exactly like the rest. The count is illustrative.",
+                "That is the one that matters. Keep your eye on it."]
+    },
+    "act2": {
+      "sec": "The answer",
+      "title": "Part 2: The answer",
+      "beats": [["Part 2", ["Part 1", "The problem", "Part 2", "The answer", "Alert · 09:14"]]],
+      "note": "From the problem to the answer, with the same alert.",
+      "notes": ["That was the problem. Now the answer, with the same alert."]
+    },
+    "answer": {
+      "sec": "The answer",
+      "title": "Many alerts, one story",
+      "beats": [["One incident", ["Grouped into one incident", "Many alerts.", "One story."]]],
+      "note": "The alerts of one attack are grouped into one scored incident.",
+      "notes": ["The alerts that belong to the same attack are linked and grouped into one incident, scored and ranked first. The score is illustrative."]
+    }
+  }
+}
