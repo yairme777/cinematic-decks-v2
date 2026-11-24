@@ -17,8 +17,10 @@
               clear of every lit cell, of each other and of the chrome.
    Colour:    the core, the lake, the seam runs and the estate are the platform: the theme's brand (COL.teal, BRH shades).
               The ten families keep their own graded hues (a categorical palette: a/b = the graded top, hue = the accent);
-              a family whose hue falls within 20 degrees of the brand's takes a spare hue instead (under emerald, Data
-              security's green becomes the reference's teal; under ember, Threat intelligence's peach does).
+              a family whose hue falls within 20 degrees of the brand's takes a spare hue instead, the one that reads
+              farthest from the core and from its neighbours (under ember and magma, Exposure takes the teal and Threat
+              intelligence a lime; under glacier and triad, Data security takes a coral). Under emerald the original rule
+              stands (emerald is frozen to the pixel): no spare fits there, so Data security's green stays beside the core.
    Holds: 8 (core, dayone, detect, cloud, risk, data, ai, reach). Entry: the original 0.9 s cross-dissolve from prev.
    opts: kicker, headlines [8], core [9 x [label, icon, [wrapped lines]]] (six ring-1 cells, then three platform services),
          fams [10 x { name, cells: [[label, icon, dayOne (1|0), shortLabel?], ...], a?, b?, hue? }] (five pairs in visiting
@@ -85,14 +87,31 @@ libModule('hive', {
   ];
   if (o.fams && o.fams.length !== DEF_FAMS.length) throw new Error('hive: fams needs ' + DEF_FAMS.length + ' families (five pairs)');
   const FAMS = DEF_FAMS.map((F, i) => Object.assign({}, F, o.fams ? o.fams[i] : {}, { id: F.id }));
-  // a family hue that would read as the brand (the platform) moves to a spare hue: the reference's teal, else a coral
+  const PAIRS = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]];       // the pairs share a hold, in the order the film visits them
+  // a family hue that would read as the brand (the platform: within 20 degrees of its hue, and not a near-white) moves to a
+  // spare hue. Under emerald the original rule stands, unchanged to the pixel (the default theme is frozen; no spare fits
+  // there, so Data security keeps its green beside the green core). In every other theme the family most like the core goes
+  // first and takes the spare (a lime, the reference's teal, a coral) that reads farthest from the core and from the
+  // families lit beside it (its pair and both neighbouring pairs): at least 25 from the core and 12 from each of them
+  // (CIEDE2000, DE00, on the lit top and the accent). Gold and saffron: Exposure takes the teal and Threat intelligence the
+  // lime; turquoise and the triad's green: Data security takes the coral.
   const hueSat = h => { const [r, g, b] = hex(h).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return [0, 0];
     const H = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(H * 60 + 360) % 360, d / (1 - Math.abs(mx + mn - 1))]; };
   const hueD = (x, y) => { const d = Math.abs(x - y) % 360; return Math.min(d, 360 - d); };
   const BH = hueSat(TEAL)[0], SPARE = [{ a: '#2FDACB', b: '#2AA9D8', hue: '#1FD1C1' }, { a: '#F7A783', b: '#E2805E', hue: '#F2936E' }];
-  FAMS.forEach(F => { const [h, s] = hueSat(F.hue); if (s < 0.35 || hueD(h, BH) >= 20) return;
+  const brandLike = F => { const [h, s] = hueSat(F.hue); return s >= 0.35 && hueD(h, BH) < 20; };
+  if (THEME_ID === 'emerald') FAMS.forEach(F => { if (!brandLike(F)) return;
     const sp_ = SPARE.find(q => hueD(hueSat(q.hue)[0], BH) >= 30 && FAMS.every(G => G === F || hueD(hueSat(G.hue)[0], hueSat(q.hue)[0]) >= 15)); if (sp_) Object.assign(F, sp_); });
-  const PAIRS = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]];       // the pairs share a hold, in the order the film visits them
+  else {
+    const look = F => [F.a, F.hue], gap = (F, G) => Math.min(...look(F).flatMap(x => look(G).map(y => DE00(x, y))));
+    const near = i => { const p = PAIRS.findIndex(q => q.includes(i)), n = PAIRS.length; return [p, (p + 1) % n, (p + n - 1) % n].flatMap(q => PAIRS[q]).filter(j => j !== i); };
+    const pale = h => { const v = hex(h); return Math.max(...v) + Math.min(...v) > 408; };   // HSL lightness above 0.8: never reads as a brand
+    FAMS.map((F, i) => i).filter(i => brandLike(FAMS[i]) && !pale(FAMS[i].hue)).sort((i, j) => gap(FAMS[i], CORE_FAM) - gap(FAMS[j], CORE_FAM)).forEach(i => {
+      let best = null, bs = 12;
+      for (const q of [{ a: '#9BE27E', b: '#5DC46A', hue: '#7BD35F' }].concat(SPARE)) { if (FAMS.some(G => G.hue === q.hue)) continue;
+        const dc = gap(q, CORE_FAM), sc = Math.min(dc, ...near(i).map(j => gap(q, FAMS[j]))); if (dc >= 25 && sc >= bs) { bs = sc; best = q; } }
+      if (best) Object.assign(FAMS[i], best); });
+  }
   // the core: ring 1 (six) and the three platform services (a contiguous arc of ring 2). [label, icon, wrapped lines]
   const CORE = o.core || [['SIEM', 'siem', ['SIEM']], ['Analytics and UEBA', 'ueba', ['Analytics', 'and UEBA']], ['Automation and playbooks', 'soar', ['Automation and', 'playbooks']],
     ['Case management', 'case', ['Case', 'management']], ['Threat hunting', 'query', ['Threat', 'hunting']], ['Dashboards and reporting', 'chart', ['Dashboards', 'and reporting']],

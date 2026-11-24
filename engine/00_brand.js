@@ -1,44 +1,56 @@
 /* =============================================================================
    Cinematic deck engine: brand themes (loaded before 00_core.js, which builds COL from THEME).
-   Every theme is built from one shared palette (main colours and their tint/shade columns):
-     orange  #FA582D  #C84624 #E14F28 #FDAC96 #FECDC0      yellow #FFCB06  #C7AA47 #E5C148 #FBE1A2 #FDF0D0
-     cyan    #00C0E8  #00AEC4 #6EC2D6 #B6E1EE #DAF0F6      green  #00CC66  #238A4D #40A557 #ADD8B1 #D6ECD8
-     red     #C94727  #A51B00 #E55539 #D1755F #F6E4DF      blue   #265BFF  #061D63 #173EB8 #6186FC #ADC0FC
+   A theme is a near-black floor, a brand column (main, deep, line, pale, hi: one hue from bright to pale), up to two
+   more colour families, and the meaning colours, moved only where the brand would collide with them:
+     emerald   green #00CC66 (the default), on a green-black floor
+     ember     bronze gold #C58908 with deep petrol #127379, on warm graphite
+     magma     saffron #FE9A3A with teal #0FAAA2, on warm graphite
+     glacier   turquoise #39CABF with sapphire #0F79BF (also its glow), on cool graphite (not navy)
+     triad     green #00CC66, bronze gold #C58908 and sapphire #0F79BF, on neutral graphite
+   Meaning colours: attack #F24A5E, break #EFA21B, manual #8DB8EC, works #ADD8B1. The gold and saffron families sit
+   on the break's amber, so ember, magma and triad move the break to a caution yellow #FAED6E (light enough for text);
+   the attack, manual work and what works keep their values in every theme.
    Choosing a theme (default 'emerald'): cat_film.py --theme ID prepends `const BUILD_THEME = 'ID';`; a page may override
    it at run time with globalThis.__THEME_ID before calling the film builder (the gallery and ?theme= do this).
    How a theme recolours the engine, without touching the scenes' design:
      - neutrals (floor, glass, plates, graphite text) are written in the code as default-theme literals wrapped in NEU('#...'):
        NEU keeps each colour's lightness and turns its faint green whisper toward the theme's floor tint;
-     - brand-derived shades are wrapped in BRH('#...'): BRH turns the default green's hue to the theme's brand hue;
+     - brand-derived shades are wrapped in BRH('#...'): BRH turns the default green's hue to the theme's brand hue
+       (the darkest shades to the theme's `brh` hue where it sets one: a gold turns olive when dark, bronze does not);
      - meaning colours (attack, break, manual, works) are COL roles: their meanings never change, only their values,
        and only when a brand hue would collide with them (the role moves, never the brand).
    Under 'emerald' NEU and BRH return their input unchanged, so the default theme renders exactly as before.
+   DE00(a, b) measures how far apart two colours look (CIEDE2000, as theme_check.py does), for modules that pick a colour
+   by its distance from the brand.
    Add a theme: one entry in THEMES, then `python3 -I scripts/theme_check.py` (it fails on collisions and dim values).
    ========================================================================== */
 const BASE_FLOOR = '#0F1410', BASE_HUE = 150;
-// fields: name, use, floor (its tint is what N turns neutrals toward), brand (main, deep, line, pale, hi: one palette
-// column), sec (secondary: data flows, the chrome accent; main, line, pale), ter (a third family, multi-product stories),
+// fields: name, use, floor (its tint is what NEU turns neutrals toward), brand (main, deep, line, pale, hi: one hue from
+// bright to pale), sec (a second family: data flows such as the factory's lanes, and the nebulae of the aurora and
+// constellation looks; main, line, pale), ter (a third family, multi-product stories),
 // roles (attack, attackDk, brk, manual, works), chromeAcc (the presenter chrome accent; default brand.line),
 // glow (a hue the backdrop's soft light leans toward; default none),
-// glowK (how far it leans, default 0.13; yellows go muddy above ~0.06)
+// glowK (how far it leans, default 0.13; yellows go muddy above ~0.06),
+// brh (an HSL hue for BRH's darkest shades, easing to the brand's own by mid lightness; default: the brand's own hue)
 const THEMES = {
   emerald: { name: 'Emerald', use: 'Any story (the default)',
     brand: { main: '#00CC66', deep: '#238A4D', line: '#40A557', pale: '#ADD8B1', hi: '#D6ECD8' } },
-  ember: { name: 'Ember', use: 'Corporate, executive and board stories', floor: '#13100F',
-    brand: { main: '#FA582D', deep: '#C84624', line: '#E14F28', pale: '#FDAC96', hi: '#FECDC0' },
-    sec: { main: '#00C0E8', line: '#00AEC4', pale: '#B6E1EE' },
-    roles: { attack: '#E0407A', attackDk: '#8A2448', manual: '#6186FC' } },
-  magma: { name: 'Magma', use: 'Warm, energetic stories (a red-orange lead)', floor: '#13100F',
-    brand: { main: '#E14F28', deep: '#A51B00', line: '#E55539', pale: '#D1755F', hi: '#F6E4DF' },
-    sec: { main: '#6186FC', line: '#6186FC', pale: '#ADC0FC' },
-    roles: { attack: '#E0407A', attackDk: '#8A2448', manual: '#00C0E8' } },
-  glacier: { name: 'Glacier', use: 'Cool, calm stories (a cyan lead)', floor: '#0F1215',
-    brand: { main: '#00C0E8', deep: '#00AEC4', line: '#00AEC4', pale: '#B6E1EE', hi: '#DAF0F6' },
-    sec: { main: '#6186FC', line: '#6186FC', pale: '#ADC0FC' }, glow: '#6186FC', roles: { manual: '#F6E4DF' } },
+  ember: { name: 'Ember', use: 'Corporate, executive and board stories', floor: '#13100E',
+    brand: { main: '#C58908', deep: '#986111', line: '#B37B23', pale: '#ECC692', hi: '#F8DEC1' }, brh: 31,
+    sec: { main: '#127379', line: '#1B838A', pale: '#98CDCD' },
+    roles: { brk: '#FAED6E' } },
+  magma: { name: 'Magma', use: 'Warm, energetic stories (a saffron lead)', floor: '#140F0E',
+    brand: { main: '#FE9A3A', deep: '#AE6928', line: '#D37F2F', pale: '#F9C8A3', hi: '#FEE0C5' },
+    sec: { main: '#0FAAA2', line: '#15968E', pale: '#AADED9' },
+    roles: { brk: '#FAED6E' } },
+  glacier: { name: 'Glacier', use: 'Cool, calm stories (a turquoise lead)', floor: '#0F1215',
+    brand: { main: '#39CABF', deep: '#35867F', line: '#3EA29A', pale: '#ADDAD5', hi: '#C8E9E4' },
+    sec: { main: '#0F79BF', line: '#2E81C4', pale: '#B6CEED' },
+    glow: '#0F79BF' },
   triad: { name: 'Triad', use: 'Multi-part stories: three colour families in one film', floor: '#111213',
     brand: { main: '#00CC66', deep: '#238A4D', line: '#40A557', pale: '#ADD8B1', hi: '#D6ECD8' },
-    sec: { main: '#FA582D', line: '#E14F28', pale: '#FDAC96' }, ter: { main: '#00C0E8', line: '#00AEC4', pale: '#B6E1EE' },
-    roles: { attack: '#E0407A', attackDk: '#8A2448', manual: '#6186FC' }, chromeAcc: '#40A557' },
+    sec: { main: '#C58908', line: '#B37B23', pale: '#ECC692' }, ter: { main: '#0F79BF', line: '#2E81C4', pale: '#B6CEED' },
+    roles: { brk: '#FAED6E' }, chromeAcc: '#40A557' },
 };
 const THEME_ID = (typeof globalThis !== 'undefined' && globalThis.__THEME_ID) || (typeof BUILD_THEME !== 'undefined' ? BUILD_THEME : 'emerald');
 if (!THEMES[THEME_ID]) throw new Error('unknown theme "' + THEME_ID + '"; themes: ' + Object.keys(THEMES).join(', '));
@@ -77,12 +89,32 @@ function NEU(h) {
   v = _2h([0, 1, 2].map(i => m + o[i] - g * a[i] + g * k * tv[i])); _NM.set(h, v); return v;
 }
 // BRH: a shade drawn from the default green (an icon tile's deep fill, a lit rim, the haze) moved onto the theme's brand hue,
-// keeping its lightness and its saturation relative to the green
-const _BH = _hsl(THEME.brand.main)[0], _BS = _hsl(THEME.brand.main)[1] / _hsl('#00CC66')[1];
+// keeping its lightness and its saturation relative to the green. A theme's `brh` hue takes over in the darkest shades
+// (HSL lightness up to 0.15), easing back to the brand's hue by 0.45: dark gold reads olive, dark bronze reads as metal.
+const _BH = _hsl(THEME.brand.main)[0], _BS = _hsl(THEME.brand.main)[1] / _hsl('#00CC66')[1], _BD = THEME.brh;
 function BRH(h) {
   if (Math.abs(_BH - BASE_HUE) < 0.5) return h;
   let v = _BM.get(h); if (v !== undefined) return v;
-  const [, s, l] = _hsl(h); v = _rgb(_BH, Math.min(1, s * _BS), l); _BM.set(h, v); return v;
+  const [, s, l] = _hsl(h);
+  let H = _BH;
+  if (_BD !== undefined) { const w = 1 - Math.min(1, Math.max(0, (l - 0.15) / 0.3)), d = ((_BD - _BH + 540) % 360) - 180; H = (_BH + d * w + 360) % 360; }
+  v = _rgb(H, Math.min(1, s * _BS), l); _BM.set(h, v); return v;
+}
+// DE00: how far apart two '#RRGGBB' colours look, CIEDE2000 (sRGB, D65; the formula scripts/theme_check.py uses). About 2 is
+// a just-visible step; the theme rules keep a brand 20 from every meaning colour
+const _lab = h => { const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116), [R, G, B] = _h2(h).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  const X = f((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047), Y = f(0.2126 * R + 0.7152 * G + 0.0722 * B), Z = f((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+function DE00(x, y) {
+  const [L1, a1, b1] = _lab(x), [L2, a2, b2] = _lab(y), r = Math.PI / 180, Cm = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7))), A1 = a1 * (1 + G), A2 = a2 * (1 + G), C1 = Math.hypot(A1, b1), C2 = Math.hypot(A2, b2);
+  const h1 = (Math.atan2(b1, A1) / r + 360) % 360, h2 = (Math.atan2(b2, A2) / r + 360) % 360, dL = L2 - L1, dC = C2 - C1;
+  const dh = C1 * C2 === 0 ? 0 : Math.abs(h2 - h1) <= 180 ? h2 - h1 : h2 > h1 ? h2 - h1 - 360 : h2 - h1 + 360, dH = 2 * Math.sqrt(C1 * C2) * Math.sin(dh * r / 2);
+  const Lm = (L1 + L2) / 2, Cp = (C1 + C2) / 2, hm = C1 * C2 === 0 ? h1 + h2 : Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : h1 + h2 < 360 ? (h1 + h2 + 360) / 2 : (h1 + h2 - 360) / 2;
+  const T = 1 - 0.17 * Math.cos((hm - 30) * r) + 0.24 * Math.cos(2 * hm * r) + 0.32 * Math.cos((3 * hm + 6) * r) - 0.2 * Math.cos((4 * hm - 63) * r);
+  const SL = 1 + 0.015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), SC = 1 + 0.045 * Cp, SH = 1 + 0.015 * Cp * T;
+  const RT = -2 * Math.sqrt(Cp ** 7 / (Cp ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * r);
+  return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
 }
 // the resolved palette (00_core.js turns it into COL) and the presenter chrome's tokens (build_deck.py reads them)
 const THEME_COL = (() => {

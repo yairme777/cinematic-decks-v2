@@ -26,7 +26,7 @@
    Entry:     LIB.factory: a 1.6 s cross-dissolve from prev (libScene ENTRY) over the opening's top-down view. The reference's
               hand-off (a push into the act-3 part switch's screen with a carried bot glyph) is removed.
    Theme:     the kit's navy palette is mapped onto the theme: ground COL.bg, slate and steel materials NEU graphite at the same
-              luminance, lanes and data parts COL.sec (cyan under ember), the SOC and its plates COL.teal, deny COL.orange,
+              luminance, lanes and data parts COL.sec (petrol under ember), the SOC and its plates COL.teal, deny COL.orange,
               parked COL.red, allowed COL.green; the three floor hues are fixed graded layer hues.
    opts (factory): headlines [16] (fplan … fend), kickers [16], floors { cog, int, run, soc: [name, sub] }, threats [3 x [3]]
          (cognitive, integration, runtime), plates { <hold id>: [plate, ...] } (replace a hold's plates; their layout is then

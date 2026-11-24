@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Incident view</title>
+<link rel="stylesheet" href="console.css">
+<style>
+  /* row 2 is sized so the assistant summary plus an 18 px margin is exactly 16:10 (the triage card's push rectangle) */
+  .row1 { grid-template-columns: 640px 1fr; height: 392px; }
+  .row2 { grid-template-columns: 640px 1fr; flex: 1; }
+  .group { display: flex; align-items: center; gap: 22px; padding: 14px 18px 16px; margin: 4px 0 22px; border-radius: 14px; background: var(--well); border: 1px solid var(--rule); width: max-content; }
+  .group .n { display: flex; flex-direction: column; gap: 6px; }
+  .group .n .num { font-size: 66px; }
+  .group .n .num.one { color: #FFD3D8; }
+  .group .n span { font-size: 15px; color: var(--soft); }
+  .group .to { color: var(--line); } .group .to svg.i { width: 34px; height: 34px; stroke-width: 1.5; }
+  .group .note { margin-left: 8px; padding-left: 22px; border-left: 1px solid var(--rule); font-size: 15px; color: var(--soft); line-height: 1.5; }
+  .bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 3px; margin: 0 0 14px; }
+  .bar i { display: block; height: 100%; }
+  .legend { display: grid; grid-template-columns: repeat(5, auto); gap: 6px 22px; font-size: 14px; color: var(--soft); justify-content: start; }
+  .legend div { display: flex; align-items: center; gap: 8px; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 3px; }
+  .legend b { font-weight: 500; color: var(--fg); margin-left: 2px; }
+  .path svg.g { position: absolute; left: 0; top: 0; }
+  .node { position: absolute; width: 168px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--rule); font-size: 14px; color: var(--fg); white-space: nowrap; }
+  .node .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(180deg, #6E1E2A, #2A0D12); color: #fff; }
+  .node .ic svg.i { width: 17px; height: 17px; }
+  .path .span { position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--soft); }
+  .node small { display: block; font-size: 13px; color: var(--soft); margin-top: 1px; }
+  .node.hot { border-color: rgba(242, 74, 94, 0.7); box-shadow: 0 0 0 3px rgba(242, 74, 94, 0.12); }
+  .hist { display: flex; align-items: flex-end; gap: 4px; height: 56px; margin-top: 22px; }
+  .hist i { flex: 1; border-radius: 2px 2px 0 0; background: #A8404F; }
+  .axis { display: flex; justify-content: space-between; font-size: 14px; color: var(--soft); margin-top: 6px; }
+  .sum { padding: 16px 20px 14px; }
+  .sum > h2 { margin-bottom: 10px; }
+  .sum p { font-size: 16px; line-height: 1.5; color: var(--soft); }
+  .sum p b { font-weight: 500; color: var(--fg); }
+  .sum .steps { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sum .step { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.18); border: 1px solid var(--hair); font-size: 15.5px; color: var(--fg); }
+  .sum .step .ic { color: var(--brand); } .sum .step .ic svg.i { width: 20px; height: 20px; }
+  .sum .step .btn { margin-left: auto; height: 32px; font-size: 14px; }
+  .sum .based { margin-top: 12px; display: flex; gap: 8px; }
+  .sum .based .pill { height: 28px; font-size: 14px; }
+  .sum .gate { margin-top: 12px; display: flex; align-items: center; gap: 10px; width: max-content; height: 36px; padding: 0 16px 0 8px; border-radius: 99px;
+    background: rgba(141, 184, 236, 0.12); border: 1px solid rgba(141, 184, 236, 0.5); font-size: 15px; color: #E4EFFC; }
+  .sum .gate .av { width: 26px; height: 26px; box-shadow: none; }
+  .sum .gate .av svg.i { width: 14px; height: 14px; }
+  .ev td { padding: 9px 10px; font-size: 14.5px; }
+  .ev td.t { color: var(--fg); width: 64px; }
+  .ev td.src { width: 130px; }
+  .ev td.e { color: var(--fg); white-space: normal; }
+  .ev td.s { width: 30px; text-align: right; }
+</style></head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="org"><div class="tile"><i data-i="shield"></i></div><div><b>Response console</b><span>Security operations</span></div></div>
+    <div class="nav"><i data-i="gauge"></i>Overview</div>
+    <div class="nav on"><i data-i="case"></i>Incidents<span class="n">1 open</span></div>
+    <div class="nav"><i data-i="alert"></i>Alerts<span class="n">214</span></div>
+    <div class="nav"><i data-i="edr"></i>Hosts</div>
+    <div class="nav"><i data-i="identity"></i>Identities</div>
+    <div class="nav"><i data-i="soar"></i>Playbooks</div>
+    <div class="nav"><i data-i="file"></i>Reports</div>
+    <div class="sep"></div>
+    <div class="nav"><i data-i="building"></i>Sites<span class="n">11</span></div>
+    <div class="shift"><div class="t">Night shift · on duty</div><div class="who"><span class="av"><i data-i="person"></i></span><span class="av"><i data-i="person"></i></span>2 analysts</div></div>
+  </aside>
+  <header class="top">
+    <div class="crumb">Incidents <i data-i="chev"></i><b>Incident 2291</b></div>
+    <div class="search"><i data-i="siem"></i>Search hosts, users, alerts<span class="k">/</span></div>
+    <div class="right"><span class="live"><i></i>Live</span><span class="clock"><i data-i="clock"></i>02:33</span></div>
+  </header>
+  <main class="main">
+    <section class="head" id="head">
+      <div class="tile red"><i data-i="alert"></i></div>
+      <div>
+        <h1 id="title">Admin key used from a dispatch laptop</h1>
+        <div class="sub"><span class="pill attack"><i></i>Critical</span><span class="pill manual"><i data-i="person"></i>Investigating</span>
+          <span>Opened 02:31</span><span class="dotsep"></span><span>Updated 02:33</span></div>
+      </div>
+      <div class="acts"><span class="btn quiet"><i data-i="person"></i>Night analyst</span><span class="btn brand"><i data-i="soar"></i>Open playbook</span></div>
+    </section>
+
+    <div class="row row1">
+      <section class="card" id="grouped">
+        <h2><i data-i="alert"></i>Grouped into this incident<span class="meta">since 02:14</span></h2>
+        <div class="group" id="count">
+          <div class="n"><div class="num">214</div><span>alerts</span></div>
+          <div class="to"><i data-i="arrow"></i></div>
+          <div class="n"><div class="num one">1</div><span>incident</span></div>
+          <div class="note">One user, one admin key,<br>four floors of HQ</div>
+        </div>
+        <div class="bar"><i style="flex:71;background:#F24A5E"></i><i style="flex:54;background:#D5465A"></i><i style="flex:42;background:#B54356"></i><i style="flex:38;background:#963E50"></i><i style="flex:9;background:#783848"></i></div>
+        <div class="legend">
+          <div><span class="sw" style="background:#F24A5E"></span>Endpoint<b>71</b></div>
+          <div><span class="sw" style="background:#D5465A"></span>Network<b>54</b></div>
+          <div><span class="sw" style="background:#B54356"></span>Server<b>42</b></div>
+          <div><span class="sw" style="background:#963E50"></span>Identity<b>38</b></div>
+          <div><span class="sw" style="background:#783848"></span>Mail<b>9</b></div>
+        </div>
+        <div class="hist" id="hist"></div>
+        <div class="axis"><span>02:14</span><span>alerts per minute</span><span>02:33</span></div>
+      </section>
+
+      <section class="card path" id="path">
+        <h2><i data-i="route"></i>Attack path<span class="meta">5 steps · HQ</span></h2>
+        <svg class="g" width="644" height="392" viewBox="0 0 644 392">
+          <defs><filter id="gl" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+          <g fill="none" stroke-linecap="round" stroke="#F24A5E">
+            <path d="M186 112 H 239 M407 112 H 460 M544 136 C 544 210, 540 262, 518 264 M350 264 H 297" stroke-width="8" opacity="0.22" filter="url(#gl)"/>
+            <path d="M186 112 H 239 M407 112 H 460 M544 136 C 544 210, 540 262, 518 264 M350 264 H 297" stroke-width="2.5"/>
+          </g>
+          <g fill="#F24A5E"><circle cx="239" cy="112" r="4"/><circle cx="460" cy="112" r="4"/><circle cx="518" cy="264" r="4"/><circle cx="297" cy="264" r="4"/></g>
+        </svg>
+        <div class="node" style="left:18px;top:88px"><span class="ic"><i data-i="email"></i></span><div>Booking email<small>02:14 · link clicked</small></div></div>
+        <div class="node hot" style="left:239px;top:88px"><span class="ic"><i data-i="edr"></i></span><div>dsp-lt-0417<small>02:16 · floor 4</small></div></div>
+        <div class="node hot" style="left:460px;top:88px"><span class="ic"><i data-i="pam"></i></span><div>adm-0093<small>02:27 · floor 3</small></div></div>
+        <div class="node" style="left:350px;top:240px"><span class="ic"><i data-i="datalake"></i></span><div>fin-db-01<small>02:31 · floor 2</small></div></div>
+        <div class="node" style="left:129px;top:240px"><span class="ic"><i data-i="server"></i></span><div>bkp-01<small>02:33 · floor 1</small></div></div>
+        <div class="span"><i data-i="clock"></i>19 minutes from the click to the backups</div>
+      </section>
+    </div>
+
+    <div class="row row2">
+      <section class="card ai sum" id="summary">
+        <h2><i data-i="agent"></i>Assistant summary<span class="meta">suggested · review pending</span></h2>
+        <p>A booking email at <b>02:14</b> started an unsigned viewer on <b>dsp-lt-0417</b> that called out every 30 seconds.
+           At <b>02:27</b> admin account <b>adm-0093</b> was reused on that laptop, then on <b>fin-db-01</b> and <b>bkp-01</b>.</p>
+        <div class="steps">
+          <div class="step"><span class="ic"><i data-i="edr"></i></span>Isolate dsp-lt-0417 from the network<span class="btn manual"><i data-i="person"></i>Review</span></div>
+          <div class="step"><span class="ic"><i data-i="pam"></i></span>Revoke every session of adm-0093<span class="btn manual"><i data-i="person"></i>Review</span></div>
+        </div>
+        <div class="based"><span class="pill"><i data-i="alert"></i>214 alerts</span><span class="pill"><i data-i="edr"></i>3 hosts</span><span class="pill"><i data-i="identity"></i>1 identity</span><span class="pill"><i data-i="building"></i>HQ · 4 floors</span></div>
+        <div class="gate" id="approve"><span class="av"><i data-i="person"></i></span>Nothing runs until an analyst approves it</div>
+      </section>
+
+      <section class="card ev" id="events">
+        <h2><i data-i="clock"></i>Key events<span class="meta">7 of 214 · by time</span></h2>
+        <table>
+          <tr><th>Time</th><th>Source</th><th>Event</th><th></th></tr>
+          <tr><td class="t">02:14</td><td class="src"><span class="site"><i data-i="email"></i>Mail</span></td><td class="e">Booking link clicked by dsp-night01</td><td class="s"><span class="sev md"></span></td></tr>
+          <tr><td class="t">02:16</td><td class="src"><span class="site"><i data-i="edr"></i>Endpoint</span></td><td class="e">Unsigned process booking-viewer started</td><td class="s"><span class="sev md"></span></td></tr>
+          <tr><td class="t">02:19</td><td class="src"><span class="site"><i data-i="ndr"></i>Network</span></td><td class="e">Call-out to 203.0.113.47 every 30 s</td><td class="s"><span class="sev md"></span></td></tr>
+          <tr><td class="t">02:27</td><td class="src"><span class="site"><i data-i="identity"></i>Identity</span></td><td class="e">adm-0093 session reused on dsp-lt-0417</td><td class="s"><span class="sev hi"></span></td></tr>
+          <tr><td class="t">02:29</td><td class="src"><span class="site"><i data-i="identity"></i>Identity</span></td><td class="e">Admin key used from a non-admin laptop</td><td class="s"><span class="sev hi"></span></td></tr>
+          <tr><td class="t">02:31</td><td class="src"><span class="site"><i data-i="server"></i>Server</span></td><td class="e">Invoice share read on fin-db-01</td><td class="s"><span class="sev hi"></span></td></tr>
+          <tr><td class="t">02:33</td><td class="src"><span class="site"><i data-i="server"></i>Server</span></td><td class="e">Backup console sign-in on bkp-01</td><td class="s"><span class="sev hi"></span></td></tr>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  // alerts per minute, 02:14 to 02:33 (illustrative; sums to 214)
+  const per = [3, 5, 6, 9, 12, 10, 9, 8, 9, 8, 10, 9, 11, 16, 15, 14, 13, 17, 16, 14];
+  const mx = Math.max(...per), h = document.getElementById('hist');
+  per.forEach((v, i) => { const b = document.createElement('i'); b.style.height = (6 + 50 * v / mx) + 'px'; if (i >= 13) b.style.background = '#F24A5E'; h.appendChild(b); });
+</script>
+<script src="icons.js"></script>
+</body></html>

@@ -33,8 +33,9 @@ style; measure before changing.
 | `#ADD8B1` | What works (`COL.green`), with a check |
 | `#D6ECD8` | Highlights on green (power-on cores, the brightest glints), soft text |
 
-Neutrals are graphite with a faint green tint (OKLCH hue ≈ 152), never navy or blue slate (other themes move that tint: §1a). The bundled reference deck
-is still in the older navy palette: borrow its devices, tempo and finish, never its colours.
+Neutrals are graphite with a faint green tint (OKLCH hue ≈ 152), never navy or blue slate (other themes move that tint: §1a). The SOC reference deck,
+`example/reference-decks/soc-platform-deck.html`, is still in the older navy palette: borrow its devices, tempo and
+finish, never its colours. The incident-response reference deck is drawn in `emerald`.
 
 The key names are historical (they kept their role names when the hues changed): `orange` is red, `red` is amber,
 `amber` is blue. Use the role, not the name.
@@ -55,25 +56,25 @@ The key names are historical (they kept their role names when the hues changed):
 
 ## 1a. Colour themes (`engine/00_brand.js`)
 
-Every film is drawn in one colour theme. `emerald` is the default and renders exactly as described above; the others
-are built from one six-family palette (each family with a tint/shade column):
+Every film is drawn in one colour theme. `emerald` is the default and renders exactly as described above. A theme is a
+near-black floor, a brand column (main, deep, line, pale, hi: one hue from bright to pale), up to two more colour
+families, and the meaning colours, moved only where the brand would collide with them.
 
-| Family | Main | Shades | Tints |
-|---|---|---|---|
-| Orange | `#FA582D` | `#C84624` `#E14F28` | `#FDAC96` `#FECDC0` |
-| Yellow | `#FFCB06` | `#C7AA47` `#E5C148` | `#FBE1A2` `#FDF0D0` |
-| Cyan | `#00C0E8` | `#00AEC4` `#6EC2D6` | `#B6E1EE` `#DAF0F6` |
-| Green | `#00CC66` | `#238A4D` `#40A557` | `#ADD8B1` `#D6ECD8` |
-| Red | `#C94727` | `#A51B00` `#E55539` | `#D1755F` `#F6E4DF` |
-| Blue | `#265BFF` | `#061D63` `#173EB8` | `#6186FC` `#ADC0FC` |
-
-| Theme | For | Brand | Secondary (data flows, chrome accent) | Floor |
+| Theme | For | Brand column: main, deep, line, pale, hi | Other families | Floor |
 |---|---|---|---|---|
-| `emerald` | Any story (the default) | Green | none | green-black `#0F1410` |
-| `ember` | Corporate, executive and board stories | Orange `#FA582D` | Cyan `#00C0E8` | warm graphite `#13100F` |
-| `magma` | Warm, energetic stories (a red-orange lead) | Orange-red `#E14F28` | Blue `#6186FC` | warm graphite |
-| `glacier` | Cool, calm stories (a cyan lead) | Cyan `#00C0E8` | Blue `#6186FC` | cool graphite `#0F1215` (not navy) |
-| `triad` | Multi-part stories: three colour families in one film | Green, then orange (`COL.sec`) and cyan (`COL.ter`) as graded families | | neutral graphite `#111213` |
+| `emerald` | Any story (the default) | Green `#00CC66` `#238A4D` `#40A557` `#ADD8B1` `#D6ECD8` | none | green-black `#0F1410` |
+| `ember` | Corporate, executive and board stories | Bronze gold `#C58908` `#986111` `#B37B23` `#ECC692` `#F8DEC1` | deep petrol (`COL.sec`) | warm graphite `#13100E` |
+| `magma` | Warm, energetic stories (a saffron lead) | Saffron `#FE9A3A` `#AE6928` `#D37F2F` `#F9C8A3` `#FEE0C5` | teal (`COL.sec`) | warm graphite `#140F0E` |
+| `glacier` | Cool, calm stories (a turquoise lead) | Turquoise `#39CABF` `#35867F` `#3EA29A` `#ADDAD5` `#C8E9E4` | sapphire (`COL.sec`), also the backdrop's glow | cool graphite `#0F1215` (not navy) |
+| `triad` | Multi-part stories: three colour families in one film | Green, as in `emerald` | bronze gold (`COL.sec`) and sapphire (`COL.ter`) as graded families | neutral graphite `#111213` |
+
+The other families (main, line, pale): deep petrol `#127379` `#1B838A` `#98CDCD`; teal `#0FAAA2` `#15968E` `#AADED9`;
+sapphire `#0F79BF` `#2E81C4` `#B6CEED`; bronze gold `#C58908` `#B37B23` `#ECC692` (the triad's `COL.sec`, from ember's
+brand column). The three second colours differ so that each theme's factory (lanes, bot, in-progress floors) and its
+aurora and constellation nebulae look its own: petrol in `ember`, teal in `magma`, sapphire in `glacier`. `triad`
+differs from `emerald` only where a module draws `COL.sec` or `COL.ter` (those places, and the hive's and garden's
+spare hues); elsewhere it is `emerald` on a neutral floor. The meaning colours keep the `emerald` values of §1 in every
+theme, with one move: in `ember`, `magma` and `triad` a break is a caution yellow `#FAED6E` instead of amber (below).
 
 Products of one brand share one theme: one look per brand, never a colour per product. Use
 `COL.sec` only where a theme defines a secondary family.
@@ -81,14 +82,29 @@ Products of one brand share one theme: one look per brand, never a colour per pr
 **How a theme recolours a film without touching its design**
 - `COL` roles keep their meanings in every theme: `orange` = the attack, `red` = a break, `amber` = manual work,
   `green` = what works, `teal` = the brand (the platform/AI). New keys: `brand`, `brandDeep`, `brandLine`, `brandPale`,
-  `brandHi` (the brand's palette column), `sec`/`secLine`/`secPale` and `ter`/`terLine`/`terPale` (other families),
+  `brandHi` (the brand column), `sec`/`secLine`/`secPale` and `ter`/`terLine`/`terPale` (other families),
   `glow`/`glow2` (the backdrop light).
 - Neutrals are written as `emerald` literals wrapped in `NEU('#...')`: the green whisper turns to the theme floor's tint,
   lightness unchanged (so every L* rule still holds). Shades of the brand green are wrapped in `BRH('#...')`: they move to
   the brand hue. Under `emerald` both return their input, so the default renders to the pixel as before.
   `scripts/themeify.py FILE.js` wraps a scene's literals for you; re-render under `emerald` and `pixdiff.py` to confirm 0 px.
-- **When a brand hue collides with a meaning, the meaning moves, never the brand.** On orange brands the attack becomes
-  a rose red `#E0407A`; where the secondary is cyan, manual work is blue `#6186FC`; where it is blue, manual work is cyan.
+- `DE00(a, b)` (`00_brand.js`) measures how far apart two colours look (CIEDE2000, the measure `theme_check.py` uses).
+  A module that picks a colour by its distance from the brand uses it: the hive and garden move a family hue that sits
+  within 20 degrees of the brand's to the spare (a lime, a teal, a coral) reading farthest from the core and from its
+  neighbours (at least 25 from the core), and the welcome's arrival arch turns platinum where its gold reads under 20
+  from the brand. `emerald` is frozen to the pixel, so its rule is the original one: there no spare fits, and its Data
+  security family keeps its green beside the green core.
+- **When a brand hue collides with a meaning, the meaning moves, never the brand.** Gold and saffron sit on the break's
+  amber, so in `ember`, `magma` and `triad` a break is a caution yellow `#FAED6E` (LCh hue 100, L* 92): a caution colour
+  on its gap, dash or cross, and light enough for the labels some modules write in the break colour. A greener lemon
+  (hue 106) read as lime or highlighter. The attack `#F24A5E`, manual work `#8DB8EC` and what works `#ADD8B1` keep their
+  values in every shipped theme.
+- **Colour blindness.** For red-green colour-blind viewers (deuteranopia, protanopia) the attack's red and the warm
+  brands (gold, saffron, and the default green too) turn into similar yellow-olive tones that separate mainly by
+  brightness and shape. Under deuteranopia the attack sits CIEDE2000 7 to 15 from a brand main (emerald 7.1, ember 9.9,
+  magma 14.8) and 3 to 8 from a brand line (emerald's own line 3.0), where normal vision sees 28 to 80. The attack's
+  shape cue (the pulse and the double ring of `attackDot`) carries it: keep that cue strong at every hold, in every
+  theme, and never mark the attack by colour alone.
 - The deck chrome (`build_deck.py`) is recoloured from the film's theme: page, surfaces, ink, the accent (`--acc`, the
   theme's `chromeAcc`) and the HUD palette.
 
@@ -96,11 +112,27 @@ Products of one brand share one theme: one look per brand, never a colour per pr
 - Build: `cat_film.py OUT.js ENGINE PROJECT/src --theme ember`; put `"theme": "ember"` in meta.json and
   `build_deck.py` refuses a film built in another theme. A bare film page also takes `?theme=ID` without a rebuild.
 - `python3 -I scripts/theme_check.py` measures every theme: floor L* 3–12 and never pure black; text L* ≥ 72; lines L* ≥ 38;
-  every brand family against every meaning colour CIEDE2000 ≥ 20 (normal vision) and ≥ 7 under deuteranopia and
-  protanopia (the approved default look's own floor); chrome ink ≥ 7:1, accent ≥ 3:1. It fails loudly.
+  every colour family the theme defines against every meaning colour CIEDE2000 ≥ 20 (normal vision) and ≥ 7 under
+  deuteranopia and protanopia (the approved default look's own floor); only the brand family may sit near what works;
+  chrome ink ≥ 7:1, accent ≥ 3:1. It fails loudly.
 - `node scripts/theme_sheet.cjs FILM.html OUT "t,t"` renders the same frames in every theme; tile them with `tile.py`.
 - Add a theme: one entry in `THEMES` (brand column, optional secondary, floor, role moves, chrome accent, glow), then
-  `theme_check.py`, then a theme sheet.
+  `theme_check.py`, then a theme sheet and `lib_check.sh` on a few modules in the new theme.
+- Tuning notes, measured on the library:
+  - Warm brands have little room: the attack's red and the break's amber flank them. A gold or saffron brand moves the
+    break (to the caution yellow). A coral brand would move the attack to rose instead, but a rose attack beside a coral
+    brand stops standing out even where CIEDE2000 passes, so no shipped theme does that.
+  - Keep a moved role light: a deeper amber break left break-coloured labels below L* 72 (stamps, tags, renewal counts).
+  - Keep the brand main at L* ≥ 72, or dark enough that modules lift it for text (`soc` lifts a brand whose luma is
+    under 150): a saffron at L* 71 left one grey glyph. Ember's gold sits at L* 61.5 (luma 140); a brighter gold crowds
+    saffron (it is CIEDE2000 13.5 from it now) or reaches luma 150.
+  - `BRH` keeps HSL lightness and scales saturation by the brand's: a warm brand with low HSL saturation turns every
+    `BRH` shade muddy (a gold at 0.51 gave an olive haze; ember's gold is 0.92), and shades moved to an orange hue lose
+    L* (in `magma` the neutral icon-tile rim, `BRH('#96D9A7')` at 0.48, counts as a dim line, as in earlier warm themes).
+  - A gold also turns olive or mustard when it is dark (its dark shades sit near LCh hue 85). A theme's `brh` field
+    gives `BRH`'s darkest shades their own HSL hue, easing back to the brand's own by mid lightness: `ember` uses 31, so
+    its haze, icon tiles and deep fills read as bronze (LCh hue about 70) while its lit tops stay gold. `orb()` shades
+    from the main colour itself, so the main is a warm, saturated gold (LCh hue 78, chroma 67), not a yellow one.
 
 ## 1b. Looks and the organic vocabulary (`engine/02d_look.js`, `engine/02c_organic.js`)
 
@@ -193,7 +225,8 @@ floor pools of light; brighter accents covering more of the frame.
 - **Devices from the reference dashboards**: dotted polar rings (`dotRings`), a particle ring in two bands with a clear gap
   at the line (`particleRing`; particles on the line read as noise), gauges with a glowing head (`gauge`), a lit sector
   (`sectorGlow`), tick scales (`ticks`), streams/ribbons into and out of a core, tinted cards.
-- **The attack** (`attackDot`): bright, glowing, pulsing ring. **A break** (`cross`, `dashed`, gaps): amber shape.
+- **The attack** (`attackDot`): bright, glowing, pulsing ring. **A break** (`cross`, `dashed`, gaps): amber shape (a
+  caution yellow in `ember`, `magma` and `triad`).
 
 ## 5. Type
 

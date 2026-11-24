@@ -3,6 +3,10 @@ switcher (every brand theme in engine/00_brand.js) and a copy-ready snippet per 
 
 Usage: build_gallery.py [--out library/gallery.html] [--lib library] [--engine engine] [--logo FILE]
 
+--logo FILE embeds your own mark (a PNG, SVG, JPEG or WebP file) as window.__LG.logo, which LIB.welcome draws in its
+preview. As in build_deck.py, the build reads the file's first bytes and stops on one that is not a PNG, JPEG, WebP or
+SVG image, whatever its name (a browser would draw nothing for it, without an error).
+
 Each card shows the module's last hold; hover (or tap) plays it from the start, looped. The theme menu redraws every
 card in that theme. Category buttons filter the grid. Open the page in a browser: nothing else is needed.
 """
@@ -12,6 +16,7 @@ import glob
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -26,13 +31,42 @@ a = ap.parse_args()
 # --logo FILE: the user's own mark as window.__LG.logo (an Image) plus window.__LGP (resolves once it has decoded).
 # Merges with a page that already defines __LG. Inlined in each script: python3 -I does not put scripts/ on sys.path.
 LOGO_MIME = {'.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'}
+KIND_MIME = {'png': 'image/png', 'jpeg': 'image/jpeg', 'webp': 'image/webp', 'svg': 'image/svg+xml'}
+NOT_IMAGE = '%s: not a PNG, JPEG, WebP or SVG image (read from its first bytes, not its name): %s'
+
+
+def image_kind(path):
+    """'png', 'jpeg', 'webp' or 'svg' from the file's first bytes (an SVG is text whose first element is <svg>), else None.
+    A browser decodes the content whatever the name says, and a file that is not an image draws nothing without an error."""
+    with open(path, 'rb') as f:
+        head = f.read(65536)
+    if head.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if head.startswith(b'\xff\xd8\xff'):
+        return 'jpeg'
+    if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
+        return 'webp'
+    for bom, enc in ((b'\xef\xbb\xbf', 'utf-8'), (b'\xff\xfe', 'utf-16-le'), (b'\xfe\xff', 'utf-16-be'), (b'', 'utf-8')):
+        if head.startswith(bom):
+            text = head[len(bom):].decode(enc, 'ignore')
+            break
+    i, prolog = 0, re.compile(r'\s*(<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^\[>]*(\[.*?\])?\s*>)', re.S | re.I)
+    while True:                                       # skip <?xml ...?>, comments and a DOCTYPE: the first element must be <svg>
+        m = prolog.match(text, i)
+        if not m:
+            break
+        i = m.end()
+    return 'svg' if re.compile(r'\s*<(?:[A-Za-z_][\w.-]*:)?svg[\s/>]').match(text, i) else None
 
 
 def logo_script(path):
-    mime = LOGO_MIME.get(os.path.splitext(path)[1].lower())
-    if not mime or not os.path.isfile(path):
+    if not LOGO_MIME.get(os.path.splitext(path)[1].lower()) or not os.path.isfile(path):
         sys.exit('--logo: expected a PNG, SVG, JPEG or WebP file: %s' % path)
-    d = json.dumps({'logo': 'data:%s;base64,%s' % (mime, base64.b64encode(open(path, 'rb').read()).decode())})
+    kind = image_kind(path)
+    if not kind:
+        sys.exit(NOT_IMAGE % ('--logo', path))
+    # the MIME type from the content, as build_deck.py does (an SVG named .png still draws)
+    d = json.dumps({'logo': 'data:%s;base64,%s' % (KIND_MIME[kind], base64.b64encode(open(path, 'rb').read()).decode())})
     return ('<script>(function(){var d=' + d + ';var L=window.__LG=window.__LG||{},ps=[window.__LGP];for(var k in d){var im=new Image();'
             'im.src=d[k];L[k]=im;ps.push(im.decode?im.decode().catch(function(){}):Promise.resolve());}window.__LGP=Promise.all(ps);})();</script>')
 

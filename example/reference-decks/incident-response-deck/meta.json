@@ -1,0 +1,261 @@
+{
+  "title": "Reference deck · Anatomy of a contained incident",
+  "deckTitle": "Anatomy of a contained incident",
+  "build": "incident-response-v1",
+  "footer": "Incident review",
+  "device": "reference deck",
+  "theme": "emerald",
+  "images": {
+    "incident": "shots/incident.png",
+    "host": "shots/host.png",
+    "identity": "shots/identity.png"
+  },
+  "scenes": {
+    "welcome": {
+      "sec": "Welcome",
+      "title": "Welcome",
+      "beats": [
+        [
+          "Welcome",
+          [
+            "Contained in time",
+            "A post-incident review, floor by floor",
+            "Presenter name",
+            "Role · Team"
+          ]
+        ]
+      ],
+      "note": "The title and the presenter, through the arches.",
+      "notes": [
+        "Thank you for the time. This is a post-incident review of one night at a freight company: how an intrusion moved down through its headquarters and out to three sites, and how the response team contained it before the first shift. The company, its people and every name, time and number in this deck are illustrative."
+      ]
+    },
+    "estate": {
+      "sec": "The intrusion",
+      "title": "01 The estate at 02:10",
+      "beats": [
+        [
+          "The estate",
+          [
+            "02:10 · The estate",
+            "A quiet night across the estate.",
+            "Headquarters",
+            "Security operations",
+            "2 on the night shift"
+          ]
+        ]
+      ],
+      "note": "The company's eleven sites at night, two analysts on shift.",
+      "notes": [
+        "Ten past two in the morning. This is the company's estate: headquarters in the middle, security operations, two warehouses, a cold store, the fleet yard, the port terminal, customer service, the booking portal, and the cloud and office services everyone uses. Two analysts are on the night shift. Keep your eye on headquarters. The time and the counts are illustrative."
+      ]
+    },
+    "breach": {
+      "sec": "The intrusion",
+      "title": "02 In through the top floor",
+      "beats": [
+        [
+          "In through the top floor",
+          [
+            "02:14 · Floor 4, dispatch",
+            "It came in through the top floor.",
+            "Dispatch laptop",
+            "a booking link, clicked at 02:14"
+          ]
+        ]
+      ],
+      "note": "A booking link clicked on a dispatch laptop on the top floor.",
+      "notes": [
+        "At 02:14 a night dispatcher on the fourth floor opened a booking confirmation and clicked its link. It installed an unsigned viewer that began calling out to the attacker every thirty seconds. Nothing looked unusual to the dispatcher. The times are illustrative."
+      ]
+    },
+    "descent": {
+      "sec": "The intrusion",
+      "title": "03 Four floors down",
+      "beats": [
+        [
+          "Four floors down",
+          [
+            "02:14 to 02:33",
+            "Four floors down in 19 minutes.",
+            "Floor 4 · Dispatch",
+            "02:14 · booking link clicked",
+            "Floor 3 · IT",
+            "02:27 · admin key lifted",
+            "Floor 2 · Finance",
+            "02:31 · invoices read",
+            "Floor 1 · Server room",
+            "02:33 · backups reached"
+          ]
+        ]
+      ],
+      "note": "Down the building in nineteen minutes: the admin key, finance, the backups.",
+      "notes": [
+        "From there it went down, one floor at a time. At 02:27 it lifted an administrator's session on the IT floor. At 02:31 it read the finance team's invoices. At 02:33 it reached the backup console in the server room. Four floors in nineteen minutes, carried by one administrator's key. The times are illustrative."
+      ]
+    },
+    "spread": {
+      "sec": "The intrusion",
+      "title": "04 One key, three more sites",
+      "beats": [
+        [
+          "One key, three more sites",
+          [
+            "02:36 to 02:41",
+            "One stolen key. Three more sites.",
+            "key used 02:36",
+            "key used 02:39",
+            "key used 02:41"
+          ]
+        ]
+      ],
+      "note": "With the stolen key it signs in at three more sites.",
+      "notes": [
+        "With that key it no longer needed the laptop. Between 02:36 and 02:41 it signed in at the north warehouse, the cold store and the cloud tenant. This is the part that keeps leaders awake: one stolen key, and the rest of the estate opens. The times are illustrative."
+      ]
+    },
+    "act2": {
+      "sec": "The response",
+      "title": "Part 2: The response",
+      "beats": [
+        [
+          "Part 2",
+          [
+            "Part 1",
+            "The intrusion",
+            "Part 2",
+            "The response",
+            "Night shift · 02:29"
+          ]
+        ]
+      ],
+      "note": "From the intrusion to the response: the night rewinds to 02:29.",
+      "notes": [
+        "That was the intrusion, as the attacker saw it. Now the same night again, from the response team's chair: we go back to 02:29, when the first alert that mattered arrived. The time is illustrative."
+      ]
+    },
+    "triage": {
+      "sec": "The response",
+      "title": "05 Many alerts, one incident",
+      "beats": [
+        [
+          "214 alerts",
+          [
+            "02:31 to 02:33",
+            "214 alerts. One incident.",
+            "214",
+            "alerts by 02:33"
+          ]
+        ],
+        [
+          "One incident",
+          [
+            "Incident view · 02:33",
+            "Nothing runs until an analyst approves it"
+          ]
+        ]
+      ],
+      "note": "214 alerts from one attack, grouped into one incident that waits for an analyst.",
+      "notes": [
+        "By 02:33 that one attack had produced 214 alerts across mail, endpoint, network, identity and server, all from headquarters. Two analysts cannot read 214 alerts in time. The count and the times are illustrative.",
+        "The console grouped them into one incident: one user, one administrator key, four floors. The assistant drafted a summary and suggested the first two steps, and nothing runs until an analyst approves it. AI-assisted, with analysts in control. This console is fictional, drawn for this deck; its hosts, accounts and numbers are illustrative."
+      ]
+    },
+    "isolate": {
+      "sec": "The response",
+      "title": "06 Cutting the laptop off",
+      "beats": [
+        [
+          "Still calling out",
+          [
+            "02:38 · Floor 4, dispatch",
+            "First, cut the laptop off.",
+            "dsp-lt-0417",
+            "still calling out every 30 s"
+          ]
+        ],
+        [
+          "Isolated",
+          [
+            "Host view · 02:38"
+          ]
+        ]
+      ],
+      "note": "The laptop is isolated in one step; its call-outs drop to zero.",
+      "notes": [
+        "First, the laptop. At 02:36 it was still calling out to the attacker every thirty seconds. The host name and the times are illustrative.",
+        "At 02:38 the night analyst isolated it in one step: the network is blocked, the analyst's console session is kept for the investigation, and the call-outs stop. You can see the line drop to zero, and on the map the call-out is cut. The times and the counts are illustrative."
+      ]
+    },
+    "revoke": {
+      "sec": "The response",
+      "title": "07 Revoking the key everywhere",
+      "beats": [
+        [
+          "The key is out",
+          [
+            "02:44 · Admin account adm-0093",
+            "Then revoke the key everywhere.",
+            "adm-0093",
+            "signed in at 6 places tonight"
+          ]
+        ],
+        [
+          "Revoked",
+          [
+            "Identity view · 02:47"
+          ]
+        ]
+      ],
+      "note": "Every session of the stolen key revoked, approved by the shift lead.",
+      "notes": [
+        "But isolating the laptop was not enough. The administrator's key was already out: by 02:41 it was signed in at the north warehouse, the cold store and the cloud tenant, six sessions in all. The account name, the times and the count are illustrative.",
+        "The assistant suggested revoking every session of that account and requiring a hardware key to sign in again. The shift lead approved it at 02:44, and the six sessions were revoked one after another, within seconds. A person decided; the console did the work. AI-assisted, with analysts in control. The times are illustrative."
+      ]
+    },
+    "contain": {
+      "sec": "The response",
+      "title": "08 Contained before the first shift",
+      "beats": [
+        [
+          "Contained",
+          [
+            "02:51 · All sites checked",
+            "Contained before the first shift."
+          ]
+        ]
+      ],
+      "note": "Every touched site fenced by 02:51: the estate quiet again.",
+      "notes": [
+        "By 02:51 every site the key had touched was checked and fenced, and the incident was contained, before the first shift arrived. Thirty-seven minutes from the click; twenty-two from the first alert that mattered. The times are illustrative."
+      ]
+    },
+    "outcome": {
+      "sec": "The response",
+      "title": "09 The outcome",
+      "beats": [
+        [
+          "37 minutes",
+          [
+            "The outcome",
+            "37",
+            "minutes from the click to contained"
+          ]
+        ],
+        [
+          "0 records",
+          [
+            "0",
+            "records left the network",
+            "Seen in full. Contained in time."
+          ]
+        ]
+      ],
+      "note": "37 minutes from the click to contained; no records left.",
+      "notes": [
+        "Thirty-seven minutes from a single click to a contained incident. The figure is illustrative.",
+        "And no records left the network. What made the difference was seeing the whole path at once, and acting on the identity as well as the laptop. The figure is illustrative."
+      ]
+    }
+  }
+}

@@ -119,7 +119,9 @@ Copy any of these as they are:
 - **`library/gallery.html`**: every scene in the library, playing, in any theme. Open it in Chrome.
 - **`example/organic/`, `example/commercial/`, `example/securing-ai/`**: three finished example decks (open the
   `Deck-*.html` file in each), with the sources that made them.
-- **`example/reference-decks/`**: a longer finished deck that sets the quality bar.
+- **`example/reference-decks/`**: two longer finished decks that set the quality bar: a SOC platform story, and an
+  incident-response story (about 2 min 17 s) that ships with its full sources and shows an estate map flown by a
+  tilting camera, a four-storey building with lifts, and UI screenshots in window cards.
 
 ## Keep it up to date and share it
 
@@ -141,7 +143,7 @@ Copy any of these as they are:
 | `library/` | The animation library: ready-made scenes (`04_m_<id>.js`), their demos, and `gallery.html` |
 | `scripts/` | Build and check tools (build a film and a deck, stills, seam, text and contrast checks, performance) |
 | `harness/` | The HTML presenter shell that every deck is built into |
-| `example/` | Worked examples and the reference deck |
+| `example/` | Worked examples and the two reference decks (one with its full sources) |
 
 ## Building by hand (optional)
 

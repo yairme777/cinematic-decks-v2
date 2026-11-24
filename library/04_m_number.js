@@ -35,12 +35,12 @@ libModule('number', {
     return lp(SZ0, SZ1, e) * (1 + wu - 0.1 * Math.sin(Math.PI * e));
   };
   const ORB = u => eo3(pr(u, lp(C0, C1, 0.45), C1 + 0.35));   // the accent arrives with the last digit
-  // the odometer: fixed digit cells; each position rolls by carry like a mechanical counter, never by a floored jump
+  // the odometer: a row of digit wheels; each position rolls by carry like a mechanical counter, never by a floored jump
   function odo(u, alpha) {
     const v = val(u), v2 = val(u + 1 / 30), sz = size(u), base = MID + sz * 0.36, oe = ORB(u);
     font(sz, 300, DISP, 0); const dw = mw('0'), cw = mw(','), cap = sz * 0.72, r = 0.075 * sz;
-    // each position's wheel: carry-driven like a mechanical counter (never a floored jump); its width is the digit's own
-    // (set as type, not as a table) and widens to a fixed cell while the wheel spins, so a spinning number never jitters
+    // each position's wheel: its width is the digit's own (set as type, not as a table) and widens to a fixed cell while the
+    // wheel spins, so a spinning number never jitters
     const nat = ch => mw(ch) + sz * 0.015, items = [];
     for (let k = K - 1; k >= 0; k--) {
       const vk = vis(v, k);
@@ -53,6 +53,14 @@ libModule('number', {
       if (k === 3 && vis(v, 3) > 0.002) items.push({ comma: true, w: (cw + sz * 0.015) * vis(v, 3), a: vis(v, 3) });
     }
     const gap = 0.14 * sz, ow = oe * (gap + 2 * r), tot = items.reduce((s, it) => s + it.w, 0) + ow;
+    // each wheel is a strip of digits seen through its cell, a clip: the digit leaving slides out at one edge as the
+    // next one slides in at the other (up while the count grows, down while it falls), one full cell pitch apart and
+    // both at full strength, so a cell shows one digit, or the parts of two that a turning wheel shows, never two on
+    // top of each other. The cell is the digits' ink (UP above the baseline, DN below: the display face's 0.735 and
+    // 0.015 em) with ROOM to spare on each side, so at rest it cuts nothing; it is as wide as the wider of its digits
+    // (their ink stays inside their advance), so a wide digit passing a narrow cell keeps its sides. The film driver
+    // keeps the clip for the words it holds back under a finish (03_film.js textQueue)
+    const UP = 0.735 * sz, DN = 0.015 * sz, ROOM = 0.08 * sz, EPS = 0.005 * sz, WT = UP + ROOM, WB = DN + ROOM, H = WT + WB;
     let x = CX - tot / 2;
     c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = COL.fg;
     for (const it of items) {
@@ -60,10 +68,21 @@ libModule('number', {
       const sc = lp(0.55, 1, it.a), ay = base - cap * 0.5;   // condensing digits shrink toward their own centre
       const put = (ch, dy, aa) => { if (aa * alpha <= 0.003) return; c.save(); c.translate(xc, ay); c.scale(sc, sc); c.translate(-xc, -ay); ga(alpha * aa); c.fillText(ch, xc, base + dy); c.restore(); };
       if (it.comma) { put(',', 0, it.a); continue; }
-      const { d, f, rate } = it, H = sz * 0.3, z = it.lead ? 0 : 1;   // a leading zero is never shown: its space opens, then the 1 rolls in
-      // no clip survives the finish (type is drawn after it), so the wheel is a short slide and a crossfade
-      if (rate > 1.2) put(String(d), 0, z * it.a * lp(0.85, 0.55, cl((rate - 1.2) / 3)));   // a fast wheel: a flicker of digits, a little dimmer
-      else { put(String(d), -f * H, z * it.a * Math.pow(1 - f, 2)); if (f > 0.001) put(String((d + 1) % 10), (1 - f) * H, it.a * Math.pow(f, 2)); }
+      const { d, f, rate } = it, z = it.lead ? 0 : 1;   // a leading zero is never shown: its space opens, then the 1 rolls in
+      const ds = (rate > 1.2 ? [[d, 0, z * it.a * lp(0.85, 0.55, cl((rate - 1.2) / 3))]]   // a fast wheel: a flicker of digits, a little dimmer
+        : f > 0.001 ? [[d, -f * H, z * it.a], [(d + 1) % 10, (1 - f) * H, it.a]] : [[d, -f * H, z * it.a]])
+        .filter(q => q[2] * alpha > 0.003 && q[1] > -WT - DN - EPS && q[1] < WB + UP + EPS);   // a digit wholly outside its cell is not drawn
+      if (!ds.length) continue;
+      c.save(); c.translate(xc, ay); c.scale(sc, sc); c.translate(-xc, -ay);   // the cell shrinks with its digits
+      // the clip goes on only while a digit is further off its line than the cell's ROOM, so that it can be cut: a clip
+      // moves the edge pixels of type this big by a level (seen at 400 px), so a digit at rest and a fast wheel's flicker
+      // stay exactly the unclipped type, and every hold keeps its pixels
+      if (ds.some(q => Math.abs(q[1]) > ROOM - EPS)) {
+        const hw = Math.max(...ds.map(q => mw(String(q[0])))) / 2 + 0.02 * sz;
+        c.beginPath(); c.rect(xc - hw, base - WT, 2 * hw, H); c.clip();
+      }
+      for (const [n, dy, aa] of ds) { ga(alpha * aa); c.fillText(String(n), xc, base + dy); }
+      c.restore();
     }
     c.restore();
     return { right: x, base, sz, r, gap, oe };

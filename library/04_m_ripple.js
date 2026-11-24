@@ -115,7 +115,7 @@ libModule('ripple', {
     // the wrench badge, turning while they work
     dot(p[0] + 13, p[1] + 11, 9, NEU('#1D231E'), a); ringAt(p[0] + 13, p[1] + 11, 9, COL.amber, a, 1.2);
     c.save(); c.translate(p[0] + 13, p[1] + 11); c.rotate(working ? 0.5 * Math.sin(u * 18) : 0); icon('wrench', 0, 0, 12, COL.amber, { alpha: a }); c.restore();
-    line(o.engineer, p[0], p[1] + 36, Object.assign(mono(10, mix(COL.amber, COL.fg, 0.35), 2), { align: 'center', alpha: a }));   // lifted toward white: a deep 'manual' blue (ember) is too dark for 10 px text
+    line(o.engineer, p[0], p[1] + 36, Object.assign(mono(10, mix(COL.amber, COL.fg, 0.35), 2), { align: 'center', alpha: a }));   // lifted toward white, so a theme's deeper 'manual' colour still reads as 10 px text
     const done = FIX.filter(t => u >= t).length;
     line(o.counter, 1504, 112, Object.assign(mono(11, COL.grey, 2.5), { align: 'right', alpha: a }));
     num(done + ' / 4', 1504, 168, { size: 52, weight: 300, align: 'right', alpha: a, color: done ? mix(COL.green, COL.fg, 0.4) : COL.fg });

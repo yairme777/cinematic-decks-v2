@@ -13,8 +13,9 @@ description: >
   figure, the reusable "gallery" part switch); the deck build; and an automated QA gate (seams, holds, text overlaps,
   contrast, dimness, colour blindness, performance) plus a reviewer checklist. Films are drawn in one of five colour
   themes (emerald, ember, magma, glacier, triad) and assembled from a library of ready-made, parameterised animations
-  with a live gallery. Ships a finished reference deck (a SOC platform story with an isometric software factory) that
-  must be studied before every new animation.
+  with a live gallery. Ships two finished reference decks that must be studied before every new animation: a SOC
+  platform story with an isometric software factory, and an incident-response story with full sources (an estate map,
+  a four-storey building, UI screenshots in window cards).
 ---
 
 # Cinematic decks
@@ -30,7 +31,7 @@ that matches the task:
 
 | Task | Read |
 |---|---|
-| **Starting any new film, part or scene (always first)** | `references/reference-decks.md` and the deck in `example/reference-decks/` |
+| **Starting any new film, part or scene (always first)** | `references/reference-decks.md` and the decks in `example/reference-decks/` |
 | **Picking ready-made animations** (a scene per story beat) | `references/library.md`, then open `library/gallery.html` |
 | **Choosing a colour theme** (emerald, ember, magma, glacier, triad) | `references/visual-language.md` §1a |
 | **Making it less boxy / less alike** (looks, organic forms, light, variety checks) | `references/visual-language.md` §1b |
@@ -48,23 +49,30 @@ that matches the task:
 | Adding a scene to a film that runs on another copy of the engine | `references/harness-integration.md` (embedding) |
 | Replicating another deck's style or porting its renderer (e.g. the isometric factory) | `references/reference-decks.md`, `references/failure-log.md` §12 (V5, V16–V21) |
 
-## Always start from the reference deck
+## Always start from the reference decks
 
-`example/reference-decks/` holds a finished deck the reviewer approved. It is the quality bar, and it holds most of the
-devices that have worked. **Before writing any treatment for a new animation, open it and study it**
+`example/reference-decks/` holds two finished decks the reviewer approved. They are the quality bar, and they hold most
+of the devices that have worked. **Before writing any treatment for a new animation, open them and study them**
 (`references/reference-decks.md` says how to do that cheaply, which part fits which story, and keeps the recipes of
 devices from earlier decks). Then name in the treatment which devices you borrow and from where.
 
-- `soc-platform-deck.html`: the house style at its most complete.
+- `soc-platform-deck.html`: the house style at its most complete (built HTML, no sources).
   - A welcome, a problem part, gallery part switches, the data-pipeline tower, and "the hive" modular platform.
   - "Securing AI" as an isometric software factory: three floors and a SOC, an agent bot through gates, a world that
     boots up.
-- Devices from earlier decks that no longer ship are recipes in `references/reference-decks.md`: the Atlas node map, the
-  four-storey building, the animated screenshot cards and the isometric investigation factory. That factory's kit (the
-  isometric renderer and its depth-sorted flush, the gate builders, the bot) runs inside `LIB.factory`
-  (`library/04_m_factory.js`), which tells the Securing-AI story above; the investigation film itself is not shipped.
+- `incident-response-deck.html`: a post-incident review in two parts (11 items, about 2 min 17 s, `emerald`), with its
+  full sources in `example/reference-decks/incident-response-deck/` (treatment, scenes, kits, meta.json, screenshots).
+  It is the working example of three devices, each a kit to start from:
+  - the node map flown by a tilting camera (`src/05_map.js`; `estate`, `spread`, `contain`, and under the cards);
+  - the four-storey building with lifts, a crane camera and a cross-section (`src/06_building.js`; `breach`, `descent`);
+  - UI screenshots as window cards (`src/07_cards.js`; `triage`, `isolate`, `revoke`; the images embedded with
+    `--image NAME=FILE` or meta.json `"images"`).
+- The isometric investigation factory from an earlier deck that no longer ships is a recipe in
+  `references/reference-decks.md`. Its kit (the isometric renderer and its depth-sorted flush, the gate builders, the
+  bot) runs inside `LIB.factory` (`library/04_m_factory.js`), which tells the Securing-AI story above, and a sliced copy
+  draws the incident deck's building; the investigation film itself is not shipped.
 
-Borrow devices, tempo and finish (not its navy palette: films are drawn in a colour theme, `emerald` (green on black) by default); copy no text; never start a new style from a blank page. The deck carries no
+Borrow devices, tempo and finish (not the SOC deck's navy palette: films are drawn in a colour theme, `emerald` (green on black) by default); copy no text; never start a new style from a blank page. Neither deck carries a
 customer's name, and nothing added to this skill ever may.
 
 ## Non-negotiables
@@ -95,7 +103,7 @@ customer's name, and nothing added to this skill ever may.
   pass `scripts/theme_check.py`. Never hard-code a colour in a scene: use `COL` roles, `NEU()` and `BRH()`
   (`scripts/themeify.py`). No navy or blue slate. No grey text on dark (text L* ≥ 72); bright lines
   (L* ≥ 38) with glows on paths that matter.
-- Accents have one meaning each, in every theme, and a shape cue: the attack (red, glows and pulses), a break (amber gap, dash or cross),
+- Accents have one meaning each, in every theme, and a shape cue: the attack (red, glows and pulses), a break (amber gap, dash or cross; a caution yellow in ember, magma and triad),
   manual work (steel blue, with a person), what works (pale green `#ADD8B1`, with a check), the brand colour (`#00CC66` in `emerald`) = light in a
   problem part and the platform/AI in a solution part. No purple, no neon blue, not too many colours. The one exception that passed review
   is a thin, muted violet edge used as a layer hue (the cognitive floor in the reference factory), never as a fill or
@@ -130,7 +138,7 @@ customer's name, and nothing added to this skill ever may.
 
 ## The workflow that worked
 
-1. **Ground yourself.** Study the reference deck and the device recipes (`reference-decks.md`). Read the harness's contract
+1. **Ground yourself.** Study the reference decks and their devices (`reference-decks.md`). Read the harness's contract
    (`harness-integration.md`) and the user's source material (slides, documents, diagrams, a reference recording). If
    the user names an existing artifact, build inside it.
 2. **Content first.** List the angles (problems, capabilities, proof points) grouped into chapters that read as a story;
@@ -186,6 +194,7 @@ node $K/scripts/probe.cjs $P/build/film.js                                  # th
 bash $K/scripts/quick.sh $P stills-a "0.5,3.2,6.4"                          # rebuild + stills into $P/q/stills-a
 python3 -I $K/scripts/build_deck.py \
         --film $P/build/film.js --meta $P/meta.json --out $P/Deck-v1.html  # the presenter deck (--logo FILE: your mark)
+#   images for scenes: meta.json "images": {"NAME": "FILE"} or --image NAME=FILE (film_page.py too, with --meta)
 bash $K/scripts/check_all.sh $P/build/film.html $P/checks-v1                # pops, text, contrast in parallel
 node $K/scripts/deckshots.cjs $P/Deck-v1.html $P/holds-v1 holds             # every hold, chrome on, errors listed
 python3 -I $K/scripts/theme_check.py                                         # every colour theme against the colour rules
@@ -197,7 +206,7 @@ python3 -I $K/scripts/embed_scene.py HOST/src/62_x.js $P/src/30_x.js \
         --export S_X --as S_X_EMB                                         # a scene into a film on another engine copy
 ```
 
-Study the finished deck in `example/reference-decks/` first (see above). Then start the code from an editable
+Study the finished decks in `example/reference-decks/` first (see above). Then start the code from an editable
 example rather than from scratch; both pass every check:
 - `example/src`: a two-part story with a pull-back reveal, callouts, holds, the gallery switch and an entry into part 2.
 - `example/tower`: one continuous 46 s shot cut into three deck items (a platform's data pipeline as a tower): a
@@ -221,6 +230,8 @@ example rather than from scratch; both pass every check:
 - Theme: `COL` comes from `THEME_COL`; `NEU('#...')` for neutrals, `BRH('#...')` for brand shades (`00_brand.js`).
 - Looks and organic forms: `look: 'aurora' | 'terrain' | 'constellation' | 'editorial' | 'glass'` per scene; `ribbonPath`,
   `orb`, `swarm`/`shapePts`, `ridges`, `forceLayout`, `lightCone`/`lightPool`, `stillClock` (`02c_organic.js`, `02d_look.js`).
+- Images (UI screenshots): `window.__LG[NAME]`, embedded with `--image NAME=FILE` or meta.json `"images"`; look it up
+  inside `draw()`, never at a top level, and draw nothing while it is missing (`harness-integration.md`).
 
 ## Pitfalls that cost the most (full list in `failure-log.md`)
 
@@ -259,7 +270,7 @@ example rather than from scratch; both pass every check:
 - This skill lives in `~/.claude/skills/cinematic-decks-v2` and works from any project. Nothing needs copying into a repo.
 - Harness: bundled at `harness/deck-harness.html`; `build_deck.py` uses it by default (no `--harness` needed). Pass
   `--harness` only to use another copy.
-- Finished reference deck: `example/reference-decks/` (see `references/reference-decks.md`). It carries no customer
+- Finished reference decks: `example/reference-decks/` (see `references/reference-decks.md`). They carry no customer
   names. Keep it that way: anonymise any deck before adding it, and work for a named customer stays in that
   customer's project folder.
 - Runtime: python3, node 18+, global Playwright with Chromium (`export NODE_PATH=<global node_modules>`).

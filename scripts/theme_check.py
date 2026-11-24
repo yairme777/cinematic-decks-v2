@@ -5,10 +5,11 @@ Usage: theme_check.py [THEME_ID ...]     (default: all themes)
 Rules (the visual language's, measured):
   - the floor is near-black and never pure black (L* 3..12);
   - text colours (fg, soft, grey, cool, chrome ink) have L* >= 72; lines and rims (brand, secondary, roles) L* >= 38;
-  - every brand family (main, secondary, third) is far from every meaning colour (attack, break, manual, works):
-    CIEDE2000 >= 20 with normal vision, and >= 7 under full deuteranopia and protanopia (Machado 2009). The CVD floor
-    is the default theme's own (its green against the attack red is 7.1 for deuteranopes: shape carries it);
-    'works' may sit in the brand family (pale green is what works, and it always carries a check);
+  - every colour family the theme defines (the brand's main, and the secondary and third families where it has them)
+    is far from every meaning colour (attack, break, manual, works): CIEDE2000 >= 20 with normal vision, and >= 7 under
+    full deuteranopia and protanopia (Machado 2009). The CVD floor is the default theme's own (its green against the
+    attack red is 7.1 for deuteranopes: shape carries it). Only the brand family may sit near 'works' (pale green is
+    what works in the default theme, and it always carries a check); a secondary or third family may not;
   - the meanings stay apart from each other the same way (the attack and the break may be close under CVD: that pair
     is carried by shape, a glow and pulse against a dash or cross, and is reported, not failed);
   - chrome: ink on the page >= 7:1, the chrome accent on the page >= 3:1 (WCAG).
@@ -89,10 +90,12 @@ for tid in want:
     for k in ['brand', 'brandLine', 'sec', 'secLine', 'ter', 'terLine', 'orange', 'red', 'amber', 'green']:
         if Lstar(C[k]) < 38: bad.append('line %s %s L*=%.1f < 38' % (k, C[k], Lstar(C[k])))
     roles = {'attack': C['orange'], 'break': C['red'], 'manual': C['amber'], 'works': C['green']}
-    fams = {'brand': C['brand'], 'sec': C['sec'], 'ter': C['ter']}
+    fams = {'brand': C['brand']}                     # a theme without its own sec or ter resolves them to the brand
+    if T.get('sec'): fams['sec'] = C['sec']
+    if T.get('ter'): fams['ter'] = C['ter']
     for fn, fc in fams.items():
         for rn, rc in roles.items():
-            if rn == 'works': continue
+            if rn == 'works' and fn == 'brand': continue     # what works may sit in the brand family, never in another
             for kind, th in [('normal', 20), ('deut', 7), ('prot', 7)]:
                 d = de00(sim(fc, kind), sim(rc, kind))
                 if d < th: bad.append('%s %s vs %s %s: dE00 %.1f < %d (%s)' % (fn, fc, rn, rc, d, th, kind))

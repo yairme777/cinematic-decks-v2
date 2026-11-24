@@ -34,7 +34,9 @@ function libScene(raw, opts, ENTRY) {
     } else prev();
     const k = kind === 'push' ? eio2(pr(e, 0.55, 1)) : eio2(e);
     if (k <= 0.003) return;
-    backdrop(k);                                             // the new world's floor covers the old frame as it fades in
+    // the new world's floor covers the old frame as it fades in, words included: under a finish the driver holds prev's
+    // words back and fades them with this cover (03_film.js textQueue), so prev needs no fade of its own here
+    backdrop(k);
     withAlpha(k, () => raw.draw(u, noop));
   }
   // the look (02d_look.js): opts.look, else the module's own (raw.look), else glass; entryMix tells the film driver how

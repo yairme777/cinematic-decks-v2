@@ -6,6 +6,11 @@ Usage:
   (--harness defaults to the copy bundled with the skill: ../harness/deck-harness.html) [--font assets/manrope-latin.woff2]
   [--logo FILE]  (optional: your own mark, a PNG, SVG, JPEG or WebP file, embedded as window.__LG.logo for LIB.welcome
                and any scene that draws it; the deck reports ready once it has decoded. No logo by default)
+  [--image NAME=FILE ...]  (optional, repeatable: an image for scenes to draw, such as a UI screenshot in a window card;
+               a PNG, JPEG, WebP or SVG file, embedded as window.__LG[NAME]. NAME is lower-case letters, digits, '_' and
+               '-', starting with a letter; 'logo' is --logo's. It replaces the meta.json "images" entry of that NAME.
+               The deck reports ready once every embedded image has decoded. The build reads each file's first bytes,
+               the logo's too, and stops on one that is not a PNG, JPEG, WebP or SVG image, whatever its name)
 
 Every item is a window on one continuous film timeline (read from the film itself, in Node): it starts at its scene's
 start and pauses at each of its holds. meta.json:
@@ -17,6 +22,7 @@ start and pauses at each of its holds. meta.json:
     "footer": "<footer prefix: each item's footer is '<footer> · <sec>'>",
     "device": "<a short label for the beats' device field>",
     "theme": "<optional: the brand theme the film must have been built in (cat_film.py --theme); checked>",
+    "images": {"<NAME>": "<optional: an image file, relative to this file's folder; embedded as with --image>"},
     "scenes": {
       "<scene id>": {
         "sec": "<section in the rail>", "title": "<the item's caption>",
@@ -49,19 +55,104 @@ ap.add_argument('--meta', required=True)
 ap.add_argument('--out', required=True)
 ap.add_argument('--fn', default='buildFilm')
 ap.add_argument('--logo', default=None, help='embed your own mark (PNG, SVG, JPEG or WebP) as window.__LG.logo; none by default')
+ap.add_argument('--image', action='append', default=None, metavar='NAME=FILE',
+                help='embed an image (PNG, JPEG, WebP or SVG) as window.__LG[NAME] for scenes to draw; repeatable; '
+                     'replaces the meta.json "images" entry of that NAME')
 ap.add_argument('--font', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'manrope-latin.woff2'))
 a = ap.parse_args()
 
-# --logo FILE: the user's own mark as window.__LG.logo (an Image) plus window.__LGP (resolves once it has decoded).
-# Merges with a page that already defines __LG. Inlined in each script: python3 -I does not put scripts/ on sys.path.
+# Images as window.__LG[NAME] (an Image each: 'logo' from --logo FILE, the others from meta.json "images" and --image
+# NAME=FILE) plus window.__LGP (resolves once every one has decoded; the page holds window.__ready until then). Merges with
+# a page that already defines __LG. Inlined in each script: python3 -I does not put scripts/ on sys.path.
 LOGO_MIME = {'.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'}
+KIND_MIME = {'png': 'image/png', 'jpeg': 'image/jpeg', 'webp': 'image/webp', 'svg': 'image/svg+xml'}
+NOT_IMAGE = '%s: not a PNG, JPEG, WebP or SVG image (read from its first bytes, not its name): %s'
 
 
-def logo_script(path):
-    mime = LOGO_MIME.get(os.path.splitext(path)[1].lower())
-    if not mime or not os.path.isfile(path):
+def image_kind(path):
+    """'png', 'jpeg', 'webp' or 'svg' from the file's first bytes (an SVG is text whose first element is <svg>), else None.
+    A browser decodes the content whatever the name says, and a file that is not an image draws nothing without an error."""
+    with open(path, 'rb') as f:
+        head = f.read(65536)
+    if head.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if head.startswith(b'\xff\xd8\xff'):
+        return 'jpeg'
+    if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
+        return 'webp'
+    for bom, enc in ((b'\xef\xbb\xbf', 'utf-8'), (b'\xff\xfe', 'utf-16-le'), (b'\xfe\xff', 'utf-16-be'), (b'', 'utf-8')):
+        if head.startswith(bom):
+            text = head[len(bom):].decode(enc, 'ignore')
+            break
+    i, prolog = 0, re.compile(r'\s*(<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^\[>]*(\[.*?\])?\s*>)', re.S | re.I)
+    while True:                                       # skip <?xml ...?>, comments and a DOCTYPE: the first element must be <svg>
+        m = prolog.match(text, i)
+        if not m:
+            break
+        i = m.end()
+    return 'svg' if re.compile(r'\s*<(?:[A-Za-z_][\w.-]*:)?svg[\s/>]').match(text, i) else None
+
+
+def data_uri(path):
+    return 'data:%s;base64,%s' % (KIND_MIME[image_kind(path)], base64.b64encode(open(path, 'rb').read()).decode())
+
+
+def logo_uri(path):
+    if not LOGO_MIME.get(os.path.splitext(path)[1].lower()) or not os.path.isfile(path):
         sys.exit('--logo: expected a PNG, SVG, JPEG or WebP file: %s' % path)
-    d = json.dumps({'logo': 'data:%s;base64,%s' % (mime, base64.b64encode(open(path, 'rb').read()).decode())})
+    if not image_kind(path):
+        sys.exit(NOT_IMAGE % ('--logo', path))
+    return data_uri(path)
+
+
+def scene_images(cli, meta=None):
+    """{NAME: data URI}: meta.json "images" (paths relative to its folder), then each --image NAME=FILE (it replaces that NAME)."""
+    found, rep = {}, []
+    if meta:
+        def pairs(ps):                                    # json keeps the last of repeated names: note where that happened
+            d = dict(ps)
+            if len(d) < len(ps):
+                rep.append((d, sorted({k for k, _ in ps if [q for q, _ in ps].count(k) > 1})))
+            return d
+        try:
+            m = json.load(open(meta, encoding='utf-8'), object_pairs_hook=pairs)
+        except (OSError, ValueError) as e:
+            sys.exit('--meta: cannot read %s (%s)' % (meta, e))
+        if not isinstance(m, dict):
+            sys.exit('--meta: %s is not a JSON object' % meta)
+        m = m.get('images')
+        if m is not None and not (isinstance(m, dict) and all(isinstance(v, str) and v for v in m.values())):
+            sys.exit('%s: "images" must be an object of "NAME": "FILE" pairs (paths relative to the meta.json folder)' % meta)
+        for d, ks in rep:
+            if d is m:
+                sys.exit('%s: "images" lists %s more than once' % (meta, ', '.join(ks)))
+        for k, v in (m or {}).items():
+            found[k] = (os.path.join(os.path.dirname(os.path.abspath(meta)), v), '%s "images" entry %s' % (meta, json.dumps(k)))
+    seen = set()
+    for arg in cli:
+        k, eq, v = arg.partition('=')
+        if not eq or not v:
+            sys.exit('--image: expected NAME=FILE, got %r' % arg)
+        if k in seen:
+            sys.exit('--image: the name %r is given twice' % k)
+        seen.add(k)
+        found[k] = (v, '--image ' + arg)
+    for k, (v, where) in found.items():
+        if not re.fullmatch(r'[a-z][a-z0-9_-]*', k):
+            sys.exit("%s: a NAME is lower-case letters, digits, '_' and '-', starting with a letter" % where)
+        if k == 'logo':
+            sys.exit("%s: the name 'logo' belongs to the logo: embed it with --logo FILE" % where)
+        if not os.path.isfile(v):
+            sys.exit('%s: no such file: %s' % (where, v))
+        if os.path.splitext(v)[1].lower() not in LOGO_MIME:
+            sys.exit('%s: expected a PNG, JPEG, WebP or SVG file: %s' % (where, v))
+        if not image_kind(v):
+            sys.exit(NOT_IMAGE % (where, v))
+    return {k: data_uri(v) for k, (v, _) in found.items()}
+
+
+def lg_script(images):
+    d = json.dumps(images)
     return ('<script>(function(){var d=' + d + ';var L=window.__LG=window.__LG||{},ps=[window.__LGP];for(var k in d){var im=new Image();'
             'im.src=d[k];L[k]=im;ps.push(im.decode?im.decode().catch(function(){}):Promise.resolve());}window.__LGP=Promise.all(ps);})();</script>')
 
@@ -69,7 +160,15 @@ if not os.path.isfile(a.harness):
     sys.exit('harness not found: %s (the bundled harness is harness/deck-harness.html)' % a.harness)
 src = open(a.harness, encoding='utf-8').read()
 film = open(a.film, encoding='utf-8').read()
-META = json.load(open(a.meta, encoding='utf-8'))
+if not os.path.isfile(a.meta):
+    sys.exit('--meta: no such file: %s (the project\'s meta.json; scripts/new_film.py writes one with a beat and a note per hold)' % a.meta)
+try:
+    META = json.load(open(a.meta, encoding='utf-8'))
+except (OSError, ValueError) as e:
+    sys.exit('--meta: cannot read %s (%s)' % (a.meta, e))
+LG = {'logo': logo_uri(a.logo)} if a.logo else {}
+IMAGES = scene_images(a.image or [], a.meta)
+LG.update(IMAGES)
 
 
 def sub(text, old, new, what):
@@ -197,13 +296,16 @@ for a_, b_ in [("tw(sec.toUpperCase(), 'l', 16, 0.1)", "tw(sec, 'l', 16, 0.01)")
                ("const fnt = (kind, size) => (kind === 'd' ? `800 ${size}px ${DISP}` : kind === 'l' ? `700 ${size}px ${LAB}` :",
                 "const fnt = (kind, size) => (kind === 'd' ? `500 ${size}px \"Manrope\", ${DISP}` : kind === 'l' ? `500 ${size}px \"Inter var\", Inter, ${LAB}` :")]:
     out = sub(out, a_, b_, 'chrome type')
-if a.logo:
-    # right after the head's <meta charset> (it must stay within the first 1024 bytes), else right after <head>
+if LG:
+    # the logo and the images in one script, right after the head's <meta charset> (it must stay within the first 1024
+    # bytes), else right after <head>
     h = out.index('<head>') + len('<head>')
     m = re.compile(r'<meta\b[^>]*\bcharset\s*=[^>]*>', re.I).search(out, h, max(h, out.find('</head>', h)))
     h = m.end() if m else h
-    out = out[:h] + '\n' + logo_script(a.logo) + out[h:]
+    out = out[:h] + '\n' + lg_script(LG) + out[h:]
 k = out.index('</style>') + len('</style>')
 out = out[:k] + CHROME + out[k:]
 open(a.out, 'w', encoding='utf-8').write(out)
 print('wrote', a.out, len(out), 'bytes; theme', THEME['id'] + ';', len(ACTS), 'items,', sum(len(x['marks']) for x in ACTS), 'beats; film', round(TL[-1]['marks'][-1], 1), 's')
+if IMAGES:
+    print('images (window.__LG):', ', '.join('%s %d KB' % (k, (len(v) * 3 // 4 + 1023) // 1024) for k, v in IMAGES.items()))

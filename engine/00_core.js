@@ -79,6 +79,8 @@ const mono = (size, color = COL.grey, ls = 2.5, weight = 600) => ({ size, weight
 const tw = (str, o) => { font(o.size, o.weight || 400, o.fam || SANS, o.ls); const w = mw(str); c.letterSpacing = '0px'; return w; };
 // The v2 text motion, kept: a line rises word by word out of an invisible slot, and leaves by carrying on upward.
 // Exits run faster than entrances (0.38 s against 0.7 s). o: size, weight, fam, color, align, ls, t0, t1, st, alpha
+// The slot is a clip. Under a look with a finish the film driver draws words after the finish and keeps every clip that
+// was on them (03_film.js textQueue), so a word comes out of its line with or without a finish; any clip round text does.
 function mtext(str, x, y, o, T) {
   const size = o.size || 32, t0 = o.t0 === undefined ? -99 : o.t0, st = o.st === undefined ? 0.055 : o.st;
   if (T < t0 || !str) return 0;

@@ -48,8 +48,9 @@ let LOOK = LOOKS.glass;
 const lookOf = s => (s && s.look && LOOKS[s.look]) || LOOKS.glass;
 // draw fn with another look current (a previous scene drawn as prev keeps its own look)
 function withLook(lk, fn) { const L0 = LOOK; LOOK = typeof lk === 'string' ? (LOOKS[lk] || LOOKS.glass) : (lk || LOOKS.glass); try { fn(); } finally { LOOK = L0; } }
+// the floor is opaque: drawn over a previous frame (a dissolve), it also fades the words held back under it (03_film.js)
 function _flatFloor(a, c0, c1) {
-  c.globalAlpha = a; const g = c.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, c1); g.addColorStop(1, c0); c.fillStyle = g; c.fillRect(-10, -10, SW + 20, SH + 20);
+  c.globalAlpha = a; const g = c.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, c1); g.addColorStop(1, c0); g.opaque = true; c.fillStyle = g; c.fillRect(-10, -10, SW + 20, SH + 20);
 }
 function _nebula(a, blobs) {
   c.save(); c.globalCompositeOperation = 'lighter';

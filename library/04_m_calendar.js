@@ -75,7 +75,7 @@ libModule('calendar', {
     const shown = OPEN.filter((v, m) => v > 0 && m <= nm).length, ca = pr(u, M0, M0 + 0.4);
     { const lw = line(o.countLabel, 1504, 96, Object.assign(mono(11, COL.grey, 2.5), { align: 'right', alpha: ca })); icon('contract', 1504 - lw - 12, 92, 13, COL.grey, { alpha: ca }); }
     num(String(CON.filter(([, r]) => r <= nm).length), 1504, 142, { size: 40, weight: 300, align: 'right', alpha: ca });
-    { const lw = line(o.openLabel, 1504, 190, Object.assign(mono(11, mix(COL.amber, COL.fg, 0.35), 2.5), { align: 'right', alpha: ca })); icon('calendar', 1504 - lw - 12, 186, 13, COL.amber, { alpha: ca }); }   // the label lifted toward white: a deep 'manual' blue (ember) is too dark for 11 px text
+    { const lw = line(o.openLabel, 1504, 190, Object.assign(mono(11, mix(COL.amber, COL.fg, 0.35), 2.5), { align: 'right', alpha: ca })); icon('calendar', 1504 - lw - 12, 186, 13, COL.amber, { alpha: ca }); }   // the label lifted toward white, so a theme's deeper 'manual' colour still reads as 11 px text
     num(shown + ' / 36', 1504, 236, { size: 40, weight: 300, align: 'right', alpha: ca, color: mix(COL.amber, COL.fg, 0.35) });
   }
   const raw = {

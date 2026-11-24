@@ -12,7 +12,8 @@
    up to the sites (context: every site). Tempo: calm, a quick growth per family, still holds. Look: aurora.
    Holds: 4 (core, add, every, reach). Entry: 0.8 s dissolve.
    Colour: the lake, the core, the stems and the ribbons are the platform (the theme's brand); the ten families keep the
-   hive's graded categorical hues (a family hue within 20 degrees of the brand takes a spare hue, as in the hive).
+   hive's graded categorical hues (a family hue within 20 degrees of the brand takes the spare hue that reads farthest
+   from the core and its neighbours, as in the hive; under emerald the original rule stands, and no family moves).
    opts: kicker, headlines [4], lake (the pool's label), counter (the counter's caption), coreName, core [9 labels],
          fams [10 x { name, cells: [[label, short?], ...], hue? }] (the hive's families; their cells count the use cases),
          groups [[family indices], [family indices]] (which families bloom at hold 2 and hold 3), sites [4 x { name, key }]
@@ -50,15 +51,29 @@ libModule('garden', {
     { name: 'AI agents', hue: '#C3A2F7', cells: [['AI assistant'], ['Autonomous agents'], ['Custom agents']] },
   ];
   const FAMS = (o.fams || DEF_FAMS).map((F, i) => Object.assign({}, DEF_FAMS[i % DEF_FAMS.length], F));
-  // a family hue that would read as the brand (the platform) moves to a spare hue (the hive's rule)
+  const GROUPS = o.groups.map(g => g.filter(i => i < FAMS.length));
+  const ORDER = GROUPS[0].concat(GROUPS[1]);                  // the order the families bloom in
+  // a family hue that would read as the brand (the platform) moves to a spare hue, as in the hive: under emerald by the
+  // original rule (unchanged to the pixel; no spare fits there), in every other theme the family most like the core first,
+  // to the spare (a lime, the reference's teal, a coral) that reads farthest from the core and from the wedges either side
+  // of its own: at least 25 from the core and 12 from each of them (CIEDE2000, DE00). A near-white family never moves.
   const hueSat = h => { const [r, g, b] = hex(h).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return [0, 0];
     const H = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(H * 60 + 360) % 360, d / (1 - Math.abs(mx + mn - 1))]; };
   const hueD = (x, y) => { const d = Math.abs(x - y) % 360; return Math.min(d, 360 - d); };
   const BH = hueSat(COL.teal)[0], SPARE = ['#1FD1C1', '#F2936E'];
-  FAMS.forEach(F => { const [h, s] = hueSat(F.hue); if (s < 0.35 || hueD(h, BH) >= 20) return;
+  const brandLike = F => { const [h, s] = hueSat(F.hue); return s >= 0.35 && hueD(h, BH) < 20; };
+  if (THEME_ID === 'emerald') FAMS.forEach(F => { if (!brandLike(F)) return;
     const q = SPARE.find(q => hueD(hueSat(q)[0], BH) >= 30 && FAMS.every(G => G === F || hueD(hueSat(G.hue)[0], hueSat(q)[0]) >= 15)); if (q) F.hue = q; });
-  const GROUPS = o.groups.map(g => g.filter(i => i < FAMS.length));
-  const ORDER = GROUPS[0].concat(GROUPS[1]);                  // the order the families bloom in
+  else {
+    const CORE_C = [COL.teal, mix(COL.teal, COL.brandHi, 0.325)], gapC = h => Math.min(...CORE_C.map(c => DE00(h, c)));
+    const near = f => { const k = ORDER.indexOf(f), n = ORDER.length; return k < 0 ? [] : [ORDER[(k + 1) % n], ORDER[(k + n - 1) % n]].filter(j => j !== f); };
+    const pale = h => { const v = hex(h); return Math.max(...v) + Math.min(...v) > 408; };   // HSL lightness above 0.8: never reads as a brand
+    FAMS.map((F, i) => i).filter(i => brandLike(FAMS[i]) && !pale(FAMS[i].hue)).sort((i, j) => gapC(FAMS[i].hue) - gapC(FAMS[j].hue)).forEach(i => {
+      let best = null, bs = 12;
+      for (const q of ['#7BD35F'].concat(SPARE)) { if (FAMS.some(G => G.hue === q)) continue;
+        const dc = gapC(q), sc = Math.min(dc, ...near(i).map(j => DE00(q, FAMS[j].hue))); if (dc >= 25 && sc >= bs) { bs = sc; best = q; } }
+      if (best) FAMS[i].hue = best; });
+  }
   const NM = FAMS.reduce((s, F) => s + F.cells.length, 0), TOTAL = 1 + NC + NM;
 
   // ---------- timing (each hold lands 3 s after its headline has typed) ----------

@@ -39,6 +39,7 @@ Reads the timeline from the film (in Node), checks the contract, then patches a 
 | Patches the engine's frozen `PAL` (ground, panel, rule, text, text2, data, ok, deny, panel2, rule2) | The chapter strip, caption plate and beat dots are drawn from `PAL`, not from CSS |
 | Embeds Manrope as a base64 `@font-face` and moves `window.__ready` behind `document.fonts.load(...)` for the weights used, with a repaint | One offline file; no shots or audits against fallback metrics |
 | With `--logo FILE` only: embeds the mark (PNG, SVG, JPEG or WebP) at the top of the page's head as `window.__LG.logo`; `window.__ready` waits for it to decode | `LIB.welcome` draws it. No logo is built in. The only mark a deck may carry is the presenter's own organisation's, and only when the user supplies it; never a customer's or a third party's |
+| With `--image NAME=FILE` (repeatable) or a meta.json `"images"` map only: embeds each image (PNG, JPEG, WebP or SVG) as `window.__LG[NAME]`, in the logo's script; `window.__ready` waits until every one has decoded | Scenes draw them: the user's UI screenshots in window cards, a diagram ("Images in a film" below). Without images or a logo, nothing is added |
 | Removes `toUpperCase()` from the chapter strip, sets the footer in the label face, and sets the caption and labels to weight 500 | No all caps, nothing bold, in the chrome too |
 
 Every patch asserts its anchor occurs exactly once and stops with a clear message if the harness has changed. The film's
@@ -51,6 +52,50 @@ body face (Inter) is not embedded; it resolves where Inter is installed and fall
    stops on a longer id. Renaming ids makes a saved `hud.json` stale: re-run `hudrects.cjs` (the text audit warns).
 2. As many beats and notes as the scene has holds.
 3. Each item's last hold equals the next item's start.
+
+## Images in a film (screenshots in window cards)
+
+A scene can draw images the user supplies: their product's UI screenshots in window cards (the recipe is in
+`reference-decks.md`), a diagram, a photo. Each one is embedded in the page under a name and reaches the scene as
+`window.__LG[NAME]`, an `Image`. The logo travels the same way, under the name `logo`.
+
+- **List them in the project's meta.json,** with paths relative to its folder. `build_deck.py --meta` reads the list,
+  and so does `film_page.py` when it is given `--meta` (`quick.sh` passes the project's meta.json):
+  `"images": { "triage": "img/triage.png", "graph": "img/graph.webp" }`.
+- **Or name them on the command line,** the same way for both pages: `--image triage=img/triage.png`, once per image.
+  An `--image` replaces the meta.json entry of its name.
+- A name is lower-case letters, digits, `_` and `-`, starting with a letter; `logo` is taken (`--logo FILE`). Files are
+  PNG, JPEG, WebP or SVG. The build reads each file's first bytes (the logo's too) and stops on a missing file, an
+  unknown type, a file that is not one of those images whatever its name, or a bad or repeated name: a browser would
+  draw nothing for a file that is not an image, and no check would notice.
+- Each image travels as base64 inside the HTML, a third larger than its file: crop it to what the film shows, and don't
+  upscale it.
+- Both pages report ready only once every embedded image has decoded, so no still, check or deck shot is taken before
+  an image is in (failure-log H6). Build the film page with the deck's images: on a page without them an image scene
+  shows no card, and every check still passes.
+- A screenshot shows whatever was on the screen: check it for customer names, people, secrets and other organisations'
+  logos before embedding it (crop it, or redact a copy) and keep it in the project folder. A real product's screenshot
+  is never added to the skill; fictional mock screens are fine (an example deck may ship invented console screens
+  rendered from its own sources, with no real product, company or person on them).
+
+In the scene, look the image up inside `draw()` and draw nothing while it is missing:
+
+```js
+// the decoded image, or null: call it inside draw(), never at a film module's top level (the builder evaluates the film in Node)
+const img = k => { const im = typeof window !== 'undefined' && window.__LG && window.__LG[k]; return im && im.complete && im.naturalWidth ? im : null; };
+// in draw(u): the card only when its image is in, sized from the image itself
+const im = img('triage');
+if (im) { const w = 640, h = w * im.naturalHeight / im.naturalWidth; /* the glass card, then */ c.drawImage(im, x, y, w, h); }
+```
+
+- **Lazily, never at a top level.** A film module's top level stays DOM-free: the builder evaluates the film in Node to
+  read the timeline, and Node has no `window` (failure-log E15). Look the image up on every draw, as `LIB.welcome` looks
+  up its logo (`library/04_m_welcome.js`).
+- **A missing image draws nothing and never throws.** Whether it was not embedded in this page or failed to decode,
+  there is no stand-in box and no error: the frame is composed without the card. `drawImage` throws on an image that
+  failed to decode, so check `complete` and `naturalWidth` first.
+- A scene that caches still frames (failure-log V19) keys its cache on whether the image is in: the deck starts drawing
+  before the decode has finished.
 
 ## Speaker notes
 

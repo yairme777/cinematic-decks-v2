@@ -1,7 +1,8 @@
 # The animation library: ready-made scenes, picked by name
 
-The library turns the approved scenes of the reference deck into reusable, parameterised modules. Each one keeps its
-original camera, tempo and holds. The words come in through options (the defaults are generic, story-ready words), and
+The library turns the approved scenes of the SOC reference deck (`example/reference-decks/soc-platform-deck.html`) into
+reusable, parameterised modules, each keeping its original camera, tempo and holds; the organic modules (`path`,
+`number` and the twins) are new. The words come in through options (the defaults are generic, story-ready words), and
 the colours follow the colour theme. Browse them playing in any theme: open `library/gallery.html` (rebuild it with
 `python3 -I scripts/build_gallery.py` after adding a module).
 
@@ -144,11 +145,16 @@ Every module starts exactly on the previous scene's last frame, so any order has
   hold stills in `q/lib/`). Then a pair test with another module before and after it (seams 0 px). Then rebuild the
   gallery, and add the module to the table above.
 
-## Not in the library: recipes only
+## Not in the library: kits in a reference deck, and a recipe
 
-The Atlas node map, the UI screenshot window cards, the four-storey building and the isometric investigation film
-("From alert to verdict") came from decks that no longer ship; `references/reference-decks.md` keeps them as recipes.
-Write one as a new module on this engine, following the contract above. The investigation film's kit (the isometric
-renderer and its depth-sorted flush, the gate builders, the bot) already runs inside `factory`, which tells a different
-story (securing an AI agent); the recipe says how to copy the module and reuse it. The screenshot cards also need image
-embedding, which the bundled build tools don't have yet (the recipe says what to add).
+The Atlas node map, the UI screenshot window cards and the four-storey building are not modules: they ship as kits in
+the incident-response reference deck, with the scenes that use them (`05_map.js`, `07_cards.js` and `06_building.js` in
+`example/reference-decks/incident-response-deck/src/`; `references/reference-decks.md` says what each does and where
+the deck uses it). Copy a kit into a film's `src/` and write the scenes on it, as the deck does (the building and the
+cards need `05_map.js` too), or make a module of it following the contract above. The isometric investigation film
+("From alert to verdict") came from a deck that no longer ships; `references/reference-decks.md` keeps it as a recipe.
+Its kit (the isometric renderer and its depth-sorted flush, the gate builders, the bot) already runs inside `factory`,
+which tells a different story (securing an AI agent); the recipe says how to copy the module and reuse it. The
+screenshot cards embed their images with `--image NAME=FILE` or a meta.json `"images"` map (the deck's `meta.json` is
+the worked example), and the scene draws `window.__LG[NAME]` (`harness-integration.md`, "Images in a film").
+`build_gallery.py` embeds only a logo, so a module that draws screenshots shows its cards in a film, not in the gallery.

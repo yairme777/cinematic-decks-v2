@@ -4,7 +4,8 @@
    Wake:     a far arch glows at the end of a corridor of glass arches; the camera is nearly still (0.5 s, calm).
    Wind-up:  the camera eases back a half unit (0.4 s), then surges forward through arch after arch (fast: feeling, no
              facts; a chase, each arch left behind is a tool left behind). Each brand-coloured arch flashes as it passes.
-   Arrive:   the camera brakes over about two seconds and stops before the last arch, which lights in gold (arrival).
+   Arrive:   the camera brakes over about two seconds and stops before the last arch, which lights in gold (arrival;
+             platinum under a gold or saffron brand, so it still stands out from the corridor).
    HOLD:     your logo (if one is embedded) on the dark, the headline, one line, the presenter. The camera is still.
    Logos are transparent images from window.__LG: build_deck.py, film_page.py and build_gallery.py embed one with
    --logo FILE (key 'logo'); with none embedded the row is left out and the words rise 60 px into its place, so the
@@ -21,7 +22,9 @@ libModule('welcome', {
   const o = Object.assign({ id: 'welcome', headline: 'The modern SOC', subline: 'The problem, and the answer',
     presenter: 'Presenter name', role: 'Role · Team', logos: ['logo'] }, opts);
   const L = 7.5, HOLDS = [L];
-  const GOLD = '#B5975A', GOLD_HI = '#D9BC7C', TEAL = COL.teal;          // gold: the arrival, in every theme
+  // the arrival: gold, unless the brand reads close to gold (CIEDE2000 under 20: a gold or saffron brand); then platinum, so
+  // the last arch still stands out from the corridor. Emerald, glacier and the triad keep the gold
+  const [GOLD, GOLD_HI] = DE00('#B5975A', COL.teal) >= 20 ? ['#B5975A', '#D9BC7C'] : ['#C9D1DA', '#EEF2F7'], TEAL = COL.teal;
   const N = 9, GAP = 5.2, Z0 = -1, ZC0 = -6.5, ZC1 = Z0 + (N - 1) * GAP + 2.0, ZF = ZC1 + 15.5;
   const R1 = 3.3, H1 = 2.2, RF = 5.4, HF = 2.6;         // teal arches: half width, side height; the last arch is bigger
   const EYE = -2.0, F = 1100, CX = 772, CY = 525;
@@ -74,7 +77,7 @@ libModule('welcome', {
       path3(cm, inner, mix(TEAL, COL.brandHi, fx * 0.7), 1.2 + 1.2 * fx, lp(fa * 0.6, a * 0.9, fx));
       path3(cm, mir, TEAL, 1.2, fa * 0.16);
     }
-    // the last arch: gold, two concentric lines, lit as the camera arrives
+    // the last arch: gold (or platinum), two concentric lines, lit as the camera arrives
     {
       const d = ZF - z0, ign = 0.32 + 0.68 * eo2(pr(u, 3.1, T_STOP)), fa = fogA(d) * a * ign;
       const ph = 0.5 + 0.5 * Math.sin(fl * 1.4);
